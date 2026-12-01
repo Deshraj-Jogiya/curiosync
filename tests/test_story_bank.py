@@ -372,3 +372,29 @@ async def test_a_changed_project_is_read_before_chart_rereads_take_every_slot(tm
          patch("app.services.story_bank.cache_media", AsyncMock(return_value=0)):
         await refill(ITEMS, [], settings=None, path=path, meta_path=meta, reread_without_charts=True)
     assert [c.args[0]["title"] for c in mine.call_args_list] == ["Project B"]
+
+
+def test_textbook_stories_are_never_drafted():
+    """The Jan 4 draft told that dense_rank keeps ties: a documented fact, not a finding (owner, 2026-12-01)."""
+    from app.services.story_bank import pick_story, textbook_reason
+
+    ties = {"id": "l-3", "subject": "P", "question": 'Does "top 5 per industry" return five postings?',
+            "test": "Rank postings by salary with dense_rank() and keep ranks 1 to 5.",
+            "results": [{"label": "Rows returned", "value": "37"}], "decision": "Kept; a report needing five rows would use row_number().",
+            "skills": []}
+    trivia = {"id": "m-2", "subject": "P", "question": "What is the distribution of message lengths in the dataset?",
+              "results": [{"label": "mean", "value": "61"}], "decision": "Messages are concise.", "skills": []}
+    same = {"id": "l-4", "subject": "P", "question": "Do Hadoop MapReduce and Spark agree on the same file?",
+            "results": [{"label": "rows", "value": "1000"}], "decision": "All counts match; the two systems agree on the data.",
+            "skills": []}
+    gain = {"id": "l-1", "subject": "P", "question": "Does partition pruning reduce data read?", "test": "Filter with is null checks.",
+            "results": [{"label": "data read", "value": "91% less"}], "decision": "Month stays the partition key.", "skills": []}
+    real = {"id": "f-2", "subject": "P", "question": "Which fraud rules can be trusted on their own?",
+            "results": [{"label": "velocity precision", "value": "1.0"}], "decision": "Velocity blocks; spikes go to review.",
+            "skills": []}
+    assert textbook_reason(ties) and textbook_reason(trivia) and textbook_reason(same)
+    assert textbook_reason(gain) is None and textbook_reason(real) is None
+    assert textbook_reason({**ties, "textbook": False}) is None
+    items = [{"title": "P", "notes": ["why"]}]
+    assert pick_story(items, [], [ties, trivia, same], feedback=[]) is None
+    assert pick_story(items, [], [ties, real], feedback=[])[0]["id"] == "f-2"

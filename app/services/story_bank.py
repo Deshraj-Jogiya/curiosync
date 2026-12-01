@@ -437,6 +437,40 @@ RULE_FAIL_REST_DAYS = 3
 DEMAND_BAND = 25  # points of summed posting share; stories within one band are treated as equally demanded
 
 
+# A story whose only result is how a function or engine is documented to behave, or a plain description of a dataset, says nothing a
+# hiring manager would not already know, and makes the author look junior (owner, 2026-12-01, on the Jan 4 draft: "dense_rank keeps
+# ties"). Such a story is never posted unless it also measured a gain or a cost. A story can be let through by hand with
+# "textbook": false.
+_ENGINE_BEHAVIOUR = re.compile(
+    r"\b(dense_rank|row_number|rank\(\)|msck repair|coalesce|is null|null handling|visible to quer\w*|left join|cross join|"
+    r"integer division|case[- ]sensitiv\w*)", re.I)
+_DATASET_TRIVIA = re.compile(
+    r"^\s*(what is the (temporal )?distribution|which (users|members|customers) are the most active|"
+    r"are there (any )?(significant )?(duplicate|numeric outlier|outlier))", re.I)
+_AGREE_QUESTION = re.compile(r"\b(agree|match)\b", re.I)
+_ALL_AGREE = re.compile(r"\b(all|every)\b[^.]*\b(match|agree)|\bagree on the data\b", re.I)
+_MEASURED_GAIN = re.compile(
+    r"\d\s*%|\d(\.\d+)?\s*x\b|\b\d[\d,.]*\s*(ms|milliseconds|seconds|minutes|hours|days)\b|\$\s*\d|"
+    r"\b(faster|slower|cut|saved|fewer|reduc\w*|cheaper)\b", re.I)
+
+
+def textbook_reason(story: dict) -> str | None:
+    """Why a story is a textbook fact rather than a finding, or None when it is a real finding."""
+    if story.get("textbook") is False:
+        return None
+    question = story.get("question", "")
+    told = " ".join([question, story.get("test", ""), story.get("detail", ""), story.get("decision", "")])
+    measured = " ".join([story.get("decision", ""), story.get("detail", "")]
+                        + [str(r.get("label", "")) + " " + str(r.get("value", "")) for r in story.get("results", [])])
+    if _DATASET_TRIVIA.search(question):
+        return "describes the dataset only"
+    if _AGREE_QUESTION.search(question) and _ALL_AGREE.search(story.get("decision", "")):
+        return "a check that found nothing different"
+    if _ENGINE_BEHAVIOUR.search(told) and not _MEASURED_GAIN.search(measured):
+        return "shows documented function behaviour, no measured gain"
+    return None
+
+
 def _rejections(story_id: str, feedback: list[dict]) -> int:
     """How often the owner rejected a draft of this story. A draft that failed the automatic rules (an entry with "rules") is the
     writer's failure, not his: counting those dropped 3 good stories on 2026-11-03 alone."""
@@ -513,7 +547,7 @@ def pick_story(items: list[dict], history: list[dict], stories: list[dict] | Non
         return media_ok is None or media_ok(story, by_title[story["subject"]])
 
     candidates = [s for s in unused(history, stories, feedback, today)
-                  if s["subject"] in by_title and shows_demand(s) and drawable(s)]
+                  if s["subject"] in by_title and shows_demand(s) and not textbook_reason(s) and drawable(s)]
     if count_only:
         return len(candidates)
     if candidates:
@@ -536,7 +570,7 @@ def pick_story(items: list[dict], history: list[dict], stories: list[dict] | Non
             posted_on[h["story_id"]] = max(posted_on.get(h["story_id"], ""), h["date"])
     cutoff = str(today - timedelta(days=REPEAT_AFTER_DAYS))
     old = [s for s in stories if s["subject"] in by_title and posted_on.get(s["id"], "9999") <= cutoff
-           and _rejections(s["id"], feedback) < 2 and shows_demand(s) and drawable(s)]
+           and _rejections(s["id"], feedback) < 2 and shows_demand(s) and not textbook_reason(s) and drawable(s)]
     if not old:
         return None
     best = min(old, key=lambda s: posted_on[s["id"]])
