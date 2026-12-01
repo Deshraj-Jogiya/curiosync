@@ -572,7 +572,11 @@
     "chart_title": "Entries Opened to Reach 90 Percent Anomaly Detection",
     "detail": "Working down the priority order allows an auditor to find 90% of anomalies after opening 43 entries instead of 1,108.",
     "skills": [
-      "Python"
+      "Python",
+      "pandas",
+      "scikit-learn",
+      "Isolation Forest",
+      "SQLite"
     ],
     "sources": [
       "https://github.com/Deshraj-Jogiya/Tax-Anomaly-Audit-Pipeline/blob/HEAD/docs/FINDINGS.md",
@@ -785,7 +789,7 @@
       }
     ],
     "decision": "A lesson teaches each shared shape once, and lesson search merges concepts that share a hand shape.",
-    "chart_title": "Hand shape analysis for 29 ASL signs",
+    "chart_title": "Signs that share each hand shape",
     "detail": "Shared groups include email, program, write and learn; letter, energy and research; computer and network; machine, paper and school.",
     "skills": [
       "feature engineering on landmarks",
@@ -797,7 +801,58 @@
       "https://github.com/Deshraj-Jogiya/Extending-STEM-across-ASL/blob/HEAD/README.md"
     ],
     "simulated": false,
-    "media_checked": "2026-11-21"
+    "media_checked": "2026-12-01",
+    "groups": {
+      "group": "hand shape",
+      "columns": [
+        "signs using it"
+      ],
+      "file": "exports/shared_hand_shapes.csv",
+      "rows": [
+        {
+          "name": "Email shape",
+          "values": {
+            "signs using it": "4"
+          }
+        },
+        {
+          "name": "Letter shape",
+          "values": {
+            "signs using it": "3"
+          }
+        },
+        {
+          "name": "Machine shape",
+          "values": {
+            "signs using it": "3"
+          }
+        },
+        {
+          "name": "Computer shape",
+          "values": {
+            "signs using it": "2"
+          }
+        },
+        {
+          "name": "Print shape",
+          "values": {
+            "signs using it": "2"
+          }
+        },
+        {
+          "name": "Television shape",
+          "values": {
+            "signs using it": "2"
+          }
+        },
+        {
+          "name": "Chemistry shape",
+          "values": {
+            "signs using it": "2"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "extending-stem-across-asl-3",
@@ -2016,7 +2071,7 @@
       }
     ],
     "decision": "The weekly preparation runs as the pipeline; the estimate is costed from fixed per‑step minutes.",
-    "chart_title": "Manual vs pipeline weekly preparation time",
+    "chart_title": "Where the weekly manual preparation time goes",
     "detail": "Over 30 weeks of data, the pipeline does the work in about a second.",
     "skills": [
       "Python benchmarking",
@@ -2028,7 +2083,40 @@
       "https://github.com/Deshraj-Jogiya/Multi-State-Land-Use-Emissions-Analysis/blob/HEAD/README.md"
     ],
     "simulated": true,
-    "media_checked": "2026-11-21"
+    "media_checked": "2026-12-01",
+    "groups": {
+      "group": "task",
+      "columns": [
+        "minutes per week"
+      ],
+      "file": "exports/prep_steps.csv",
+      "rows": [
+        {
+          "name": "Daily files",
+          "values": {
+            "minutes per week": "350"
+          }
+        },
+        {
+          "name": "Land-change log",
+          "values": {
+            "minutes per week": "164"
+          }
+        },
+        {
+          "name": "Weekly reports",
+          "values": {
+            "minutes per week": "85"
+          }
+        },
+        {
+          "name": "Shock review",
+          "values": {
+            "minutes per week": "10"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "sales-analytics-rfm-customer-segmentatio-1",
