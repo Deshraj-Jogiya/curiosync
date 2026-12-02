@@ -490,5 +490,36 @@
       "hook": "measured_result",
       "slot": "afternoon"
     }
+  },
+  {
+    "date": "2026-12-02",
+    "format": "lesson",
+    "subject": "TalentVenue EventIntel",
+    "hook_type": "measured_result",
+    "opener_words": [
+      "an",
+      "86",
+      "20%",
+      "accurate",
+      "random",
+      "forest",
+      "can",
+      "still",
+      "miss",
+      "half"
+    ],
+    "text": "An 86.20% accurate Random Forest can still miss half of what matters. Mine caught cancellations at a recall of only 0.48.\n\nTalentVenue EventIntel is my capstone for the ElevateMe Bootcamp data analytics certificate, built on a real event and talent-management company's database. It came with real problems: reports recalculated money totals one booking at a time on every read, payments could not easily be checked against the ledger, and 14.7% of deals were cancelled.\n\nThat last number was the one I wanted to predict. So I engineered features from the staged tables, split them 80/20 with stratification, and trained a scikit-learn Random Forest of 100 trees. Of the 2,000 held-out records, 352 were cancelled.\n\nThe headline accuracy looked strong, and the ROC-AUC of 0.8707 says the model ranks risk well. But most bookings complete, so accuracy flatters it: at the default threshold it caught about half of the cancellations, and 0.65 of its cancellation flags were right.\n\nSo it runs as a Snowflake Python UDF, scoring each booking inside SQL, where analysts already work, and a TypeScript CLI checks the feature-mappings file before the dashboard reads it. The score sorts the pipeline by risk rather than deciding on its own.\n\nWhen most of your outcomes are the common class, which metric do you put in front of the business first?\n\n#MachineLearning #Snowflake",
+    "story_id": "talentvenue-eventintel-enterprise-data-p-1",
+    "approved_id": "chat-2026-12-02-talentvenue-eventintel-enterprise-data-p-1",
+    "post_id": "urn:li:share:7533860645671313408",
+    "posted_at": "2026-12-02T11:52:31+00:00",
+    "media": "image",
+    "trigger": "schedule",
+    "factors": {
+      "media": "image",
+      "angle": "lesson",
+      "hook": "measured_result",
+      "slot": "morning"
+    }
   }
 ]

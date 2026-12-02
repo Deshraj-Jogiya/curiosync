@@ -15,8 +15,8 @@
     "stories": 1
   },
   "Extending STEM across ASL": {
-    "sha": "bf57cf385521ae349f2495c546e01eddb10d7e1f",
-    "read_on": "2026-11-23",
+    "sha": "c1e1d2a0bd393f048465687c9ddab157b44e09cf",
+    "read_on": "2026-12-02",
     "stories": 3
   },
   "Member Messages QA System: Semantic Search & NER-Based Question Answering": {
@@ -55,8 +55,8 @@
     "stories": 1
   },
   "Multi-State Land Use Emissions Analysis": {
-    "sha": "efb931d5628a767a0036cba464625f4894d4648f",
-    "read_on": "2026-11-23",
+    "sha": "b8e9abfaef49e89e86754617a0cfe19d3b0443ba",
+    "read_on": "2026-12-02",
     "stories": 5
   },
   "Sales Analytics & RFM Customer Segmentation Pipeline": {
@@ -75,9 +75,9 @@
     "stories": 2
   },
   "Automated Daily Data Insights": {
-    "sha": "985a00f623d00109de329c66c652fb12b3d6b455",
-    "read_on": "2026-11-29",
-    "stories": 1
+    "sha": "3ff4ba10d7ea570470e4ac7e74b8941f598e4904",
+    "read_on": "2026-12-02",
+    "stories": 2
   },
   "ArcGIS Commute Insights": {
     "sha": "ba7f72d797ab72a1818233ee311246abfb16c5bf",

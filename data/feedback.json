@@ -637,5 +637,14 @@
     "date": "2026-11-24",
     "story_id": "tax-anomaly-audit-compliance-engine-2x",
     "comment": "Tax again (posted 11/20, queued 12/14) and its chart is page 3 of the queued Dec 14 document. The text calls the MAD (0.0091) a p-value: name each number by what it measures. Write skill names as plain words in a sentence (statistics, not Statistics). Lead with the finding the write-up makes, not a list of figures."
+  },
+  {
+    "date": "2026-12-02",
+    "story_id": "tax-anomaly-audit-compliance-engine-2",
+    "comment": "",
+    "rules": [
+      "uses we/our/us on a solo project; write 'I'",
+      "unsupported by the facts: Sorting records by risk score in Python and SQL cuts the work needed to catch nine in ten audit flags by over ninety percent (unsupported claim linking Python/SQL directly to cutting the specific work percentage outside of the priority order test)."
+    ]
   }
 ]
