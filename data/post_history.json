@@ -521,5 +521,36 @@
       "hook": "measured_result",
       "slot": "morning"
     }
+  },
+  {
+    "date": "2026-12-04",
+    "format": "lesson",
+    "subject": "Member Messages QA System",
+    "hook_type": "measured_result",
+    "opener_words": [
+      "my",
+      "nlp",
+      "q",
+      "a",
+      "system",
+      "built",
+      "in",
+      "python",
+      "with",
+      "spacy"
+    ],
+    "text": "My NLP Q&A system, built in Python with spaCy, told me Hans needed 20 front-row seats. The number came from a date, November 20.\n\nThe Member Messages QA System was my first chatbot-style project, and a basic one on purpose. Answers about people are usually buried in loose messages: a booking here, a phone number there. I wanted to see whether a small system could find the person first and then the message that holds it, without a language model making up the answer.\n\nSo it pairs semantic search with spaCy name matching, and I checked it on 26 hand-written questions. The first run got 22 right, 85%. Reading the misses, the extraction rules treated dates as quantities and did not know number words like \"four\". Hans got the seat answer above, and two related questions about him were wrong too.\n\nI changed the rules to skip dates and accept number words, then ran the same questions again: 25 right, 96%.\n\nThe evaluation now runs in CI on GitHub Actions, so if a later rule change brings the date problem back, the build fails before anyone reads a wrong count.\n\nWhen you test extraction rules, do you write the tricky questions yourself or collect them from real users?\n\n#NLP #Python",
+    "story_id": "member-messages-qa-system-semantic-searc-2x",
+    "approved_id": "chat-2026-12-04-member-messages-qa-system-semantic-searc-2x",
+    "post_id": "urn:li:ugcPost:7534731136233639937",
+    "posted_at": "2026-12-04T21:31:31+00:00",
+    "media": "document",
+    "trigger": "schedule",
+    "factors": {
+      "media": "document",
+      "angle": "lesson",
+      "hook": "measured_result",
+      "slot": "afternoon"
+    }
   }
 ]

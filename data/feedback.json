@@ -646,5 +646,14 @@
       "uses we/our/us on a solo project; write 'I'",
       "unsupported by the facts: Sorting records by risk score in Python and SQL cuts the work needed to catch nine in ten audit flags by over ninety percent (unsupported claim linking Python/SQL directly to cutting the specific work percentage outside of the priority order test)."
     ]
+  },
+  {
+    "date": "2026-12-04",
+    "story_id": "multi-state-land-use-emissions-analysis-6",
+    "comment": "",
+    "rules": [
+      "unsupported by the facts: Claiming that the author had to prove time savings before replacing manual steps (the test counted work from the pipeline's own steps over 30 weeks to estimate replaced manual time).",
+      "unsupported by the facts: Linking storing shifts in SQLite to keeping the estimate costed from fixed per-step rules (SQLite was used to centralize and track land-use shifts; per-step minute rules were used for the benchmarking calculation)."
+    ]
   }
 ]
