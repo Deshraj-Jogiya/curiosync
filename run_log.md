@@ -281,3 +281,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-04 21:36:59 | **DRAFTED** | publish: already posted today, draft: project_spotlight for Mon Jan 4, schedule: project_spotlight, profile: loaded, stories: 0 checked for chart data; 14 stories ready, 0 new from no changed project, market_skills: 31 demanded skills from 1351 target postings (2026-11-23), story_runway: 1 drawable stories left; alarm issue #2 updated, generate_draft: project_spotlight about Extending STEM across ASL (story extending-stem-across-asl-2) (hook decision_cost, 1533 chars, 6 model calls), compliance_check: passed, visual: group comparison |
 | 2026-12-05 00:07:57 | **SKIPPED** | publish: already posted today, draft: a draft is already waiting for approval |
 | 2026-12-05 06:17:54 | **SKIPPED** | publish: already posted today |
+| 2026-12-06 21:21:18 | **SKIPPED** | publish: no post on Sunday, draft: a draft is already waiting for approval |
