@@ -552,5 +552,36 @@
       "hook": "measured_result",
       "slot": "afternoon"
     }
+  },
+  {
+    "date": "2026-12-07",
+    "format": "lesson",
+    "subject": "Real-Time IoT Telematics Predictive Maintenance",
+    "hook_type": "measured_result",
+    "opener_words": [
+      "an",
+      "alarm",
+      "on",
+      "every",
+      "odd",
+      "reading",
+      "gets",
+      "ignored",
+      "a",
+      "rolling"
+    ],
+    "text": "An alarm on every odd reading gets ignored. A rolling z-score in Python caught 210 of 214 planted sensor spikes with few false flags.\n\nReal-Time IoT Telematics Predictive Maintenance is a personal portfolio project that monitors simulated vehicle telemetry from 5 devices. A sensor that drifts or jumps can mean a failing part, and I wanted to learn whether a simple statistical check could catch real spikes without flooding a fleet with false alarms. It was also my first time handling data that never stops arriving: an ETL pipeline loads it in micro-batches into SQLite.\n\nSo with pandas I flagged any battery-temperature or motor-vibration value whose z-score, over the last 50 readings, passed 3, and matched the flags against spikes the simulator planted and the detector never sees. Across 11,315 readings it raised 232 flags.\n\nPrecision came out at 90.52% and recall at 98.13%. The detector did slightly better on vibration, 99.06%, than on temperature, 97.22%, which was close enough to keep one method for both.\n\nSo the same threshold of 3 now runs on both sensors, and a warning repeats at most every 4 hours while a condition lasts, which gave 404 maintenance alerts across the fleet for the month.\n\nFor streaming telemetry, do you tune one anomaly threshold per sensor type or keep a single shared one?\n\n#Python #IoT",
+    "story_id": "real-time-iot-telematics-predictive-main-1",
+    "approved_id": "chat-2026-12-07-real-time-iot-telematics-predictive-main-1",
+    "post_id": "urn:li:ugcPost:7535767657065758720",
+    "posted_at": "2026-12-07T18:10:17+00:00",
+    "media": "document",
+    "trigger": "publish_now",
+    "factors": {
+      "media": "document",
+      "angle": "lesson",
+      "hook": "measured_result",
+      "slot": "morning"
+    }
   }
 ]

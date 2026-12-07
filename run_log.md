@@ -282,3 +282,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-05 00:07:57 | **SKIPPED** | publish: already posted today, draft: a draft is already waiting for approval |
 | 2026-12-05 06:17:54 | **SKIPPED** | publish: already posted today |
 | 2026-12-06 21:21:18 | **SKIPPED** | publish: no post on Sunday, draft: a draft is already waiting for approval |
+| 2026-12-07 18:10:18 | **POSTED** | publish: posted chat-2026-12-07-real-time-iot-telematics-predictive-main-1 |
