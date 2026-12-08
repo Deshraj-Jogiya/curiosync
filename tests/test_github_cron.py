@@ -199,12 +199,18 @@ async def test_no_new_draft_while_one_waits_for_approval_or_after_todays_draft(m
 @patch("github_cron.run_daily_pipeline")
 @patch("app.services.linkedin_service.publish_post")
 @patch("sys.exit")
-async def test_a_full_queue_still_gets_a_new_draft_each_day(mock_exit, mock_publish, mock_pipeline, mock_til, tmp_path, monkeypatch):
-    # Nov 16: the queue held 16 approved posts and the old pause offered no draft at all.
+async def test_a_full_queue_waits_until_twenty_days_before_the_open_day(mock_exit, mock_publish, mock_pipeline, mock_til, tmp_path,
+                                                                         monkeypatch):
+    # Nov 16 asked for a draft every day even with 16 posts queued; Dec 8 replaced that: the Jan 4 draft came a month early,
+    # so a draft now waits until its post day is at most 20 days away. A short queue still drafts every day.
     mock_pipeline.return_value = {"status": "skipped", "steps": {}}
     monkeypatch.chdir(tmp_path)
     _day(monkeypatch, date(2026, 10, 27))
     _queue(tmp_path, monkeypatch, [{"id": f"q{i}", "format": "lesson", "subject": "s", "text": f"t{i}"} for i in range(16)])
+    with patch.dict(os.environ, ENV):
+        await main("draft")
+    mock_pipeline.assert_not_called()
+    _queue(tmp_path, monkeypatch, [{"id": f"q{i}", "format": "lesson", "subject": "s", "text": f"t{i}"} for i in range(3)])
     with patch.dict(os.environ, ENV):
         await main("draft")
     mock_pipeline.assert_called_once()
@@ -380,3 +386,15 @@ async def test_the_owner_name_in_image_links_cannot_be_masked_as_a_secret(mock_e
         await main("draft")
     page = (work / "pending_post" / "summary.md").read_text(encoding="utf-8")
     assert "raw.githubusercontent.com/Deshraj%2DJogiya/curiosync/previews/5.png" in page and "Deshraj-Jogiya" not in page
+
+
+def test_no_draft_more_than_twenty_days_before_its_post_day():
+    """The Jan 4 draft arrived on Dec 8; drafting for it starts Dec 15 (owner, 2026-12-08)."""
+    from datetime import date
+
+    from github_cron import DRAFT_LEAD_DAYS, draft_too_early
+
+    assert DRAFT_LEAD_DAYS == 20
+    assert draft_too_early(date(2026, 12, 8), date(2027, 1, 4))
+    assert draft_too_early(date(2026, 12, 14), date(2027, 1, 4))
+    assert not draft_too_early(date(2026, 12, 15), date(2027, 1, 4))

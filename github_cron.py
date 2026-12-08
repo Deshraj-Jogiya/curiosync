@@ -44,6 +44,16 @@ def write_run_log(result: dict):
         logger.error("Failed to write to run_log.md: %s", exc)
 
 
+
+# A draft is written no earlier than this many days before its post day (owner, 2026-12-08: the Jan 4 draft arrived on Dec 8,
+# a month early, and new findings for January were due by mid-December). Closer to the day, the draft uses the newest findings.
+DRAFT_LEAD_DAYS = 20
+
+
+def draft_too_early(today, post_day) -> bool:
+    return (post_day - today).days > DRAFT_LEAD_DAYS
+
+
 async def generate_and_save_til(settings):
     """Generate a daily TIL markdown file and save it to the dev-root-affinity repository if present."""
     import os
@@ -461,6 +471,10 @@ async def run_draft(user_id: int, settings, token_ok: bool = True, access_token:
         steps["draft"] = "a draft is already waiting for approval"
     elif not redraft and drafted_on(today_phoenix()):
         steps["draft"] = f"today's draft was already offered ({len(ready)} approved posts queued)"
+    elif not redraft and draft_too_early(today_phoenix(), slot_for_next_draft(today_phoenix(), history)):
+        day = slot_for_next_draft(today_phoenix(), history)
+        steps["draft"] = (f"the next open day, {day:%a %b} {day.day}, is more than {DRAFT_LEAD_DAYS} days away; drafting starts "
+                          f"{day - timedelta(days=DRAFT_LEAD_DAYS):%b} {(day - timedelta(days=DRAFT_LEAD_DAYS)).day}")
     else:
         day = slot_for_next_draft(today_phoenix(), history)
         fmt = post_format_for(day)
