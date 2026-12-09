@@ -117,3 +117,12 @@ def test_a_measure_reported_for_each_row_may_repeat_without_a_bare_it():
     capped = [p for p in check_draft(text, item, text, []) if "'score'" in p]
     assert capped and "only where the sentence just before names" in capped[0]
     assert not [p for p in check_draft(text, {**item, "measure_names": measure_names(story)}, text, []) if "'score'" in p]
+
+
+def test_a_repeated_result_and_we_on_a_solo_project_stop_a_draft():
+    """The 2026-12-08 tax draft went out for review saying "43 instead of 1,108" three times and "we" on a solo project."""
+    from app.services.summarizer_service import is_hard
+
+    assert is_hard("repetition: the number 43 appears 3 times; state each number once, twice at most")
+    assert is_hard("uses we/our/us on a solo project; write 'I'")
+    assert not is_hard("repetition: 'risk' is used 5 times; use it at most 4 times")

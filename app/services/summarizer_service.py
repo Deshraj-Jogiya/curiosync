@@ -28,7 +28,9 @@ DRAFTS_PER_RUN = 3
 MAX_REWRITES = 3
 
 
-HARD_PROBLEMS = ("skills:", "unsupported by the facts", "the project used simulated or synthetic data", "fact check could not run", "fact check returned no readable answer", "no draft returned")
+HARD_PROBLEMS = ("skills:", "unsupported by the facts", "the project used simulated or synthetic data", "fact check could not run", "fact check returned no readable answer", "no draft returned",
+                 # 2026-12-08 tax draft: the result stated three times, and "we" on a solo project (a claim about who did the work).
+                 "repetition: the number", "uses we/our/us on a solo project")
 
 
 def is_hard(problem: str) -> bool:
