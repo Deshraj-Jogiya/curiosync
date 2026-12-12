@@ -614,5 +614,36 @@
       "hook": "measured_result",
       "slot": "afternoon"
     }
+  },
+  {
+    "date": "2026-12-11",
+    "format": "decision",
+    "subject": "AI-ML Data Science Simulation",
+    "hook_type": "measured_result",
+    "opener_words": [
+      "reordering",
+      "from",
+      "last",
+      "week's",
+      "sales",
+      "runs",
+      "shelves",
+      "empty",
+      "when",
+      "demand"
+    ],
+    "text": "Reordering from last week's sales runs shelves empty when demand moves. A scikit-learn forecast cut stock-out days from 51 to 20.\n\nAI-ML Data Science Simulation is a personal portfolio project that forecasts daily demand for 5 branches on simulated sales data. A Python ingestion pipeline loads daily branch totals and the promotion calendar into SQL (SQLite). I wanted to learn whether a prediction actually beats that habit, and by how much, before trusting one.\n\nAccuracy on a chart was not enough; what matters to a store is shelves. So I replayed reordering on the held-out period both ways: every Monday, shelves were topped up to last week's sales plus 10%, or to a Random Forest machine learning prediction plus 10%, and each day's buying was drawn from what was there.\n\nThe habit filled 92.1% of orders; the model's version filled 99.5%, with far fewer units short and less left unsold each week. Almost all the gain came in promotion weeks, which last week's sales cannot see coming but the published calendar can.\n\nSo the model's prediction drives the reorder, with the promotion calendar as one of its inputs, and fewer shelves run empty while less sits unsold.\n\nWhen you replace a rule of thumb with a forecast for reordering, do you judge it on stock-outs, on leftover stock, or both?\n\n#MachineLearning #Python",
+    "story_id": "ai-ml-data-science-simulation-2",
+    "approved_id": "chat-2026-12-11-ai-ml-data-science-simulation-2",
+    "post_id": "urn:li:ugcPost:7537391772822294529",
+    "posted_at": "2026-12-12T05:43:56+00:00",
+    "media": "document",
+    "trigger": "publish_now",
+    "factors": {
+      "media": "document",
+      "angle": "decision",
+      "hook": "measured_result",
+      "slot": "afternoon"
+    }
   }
 ]
