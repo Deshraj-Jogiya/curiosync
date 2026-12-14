@@ -645,5 +645,36 @@
       "hook": "measured_result",
       "slot": "afternoon"
     }
+  },
+  {
+    "date": "2026-12-14",
+    "format": "decision",
+    "subject": "Tax Anomaly Audit Compliance Engine",
+    "hook_type": "measured_result",
+    "opener_words": [
+      "same",
+      "checks",
+      "same",
+      "answers",
+      "very",
+      "different",
+      "wait",
+      "pandas",
+      "column",
+      "operations"
+    ],
+    "text": "Same checks, same answers, very different wait. Pandas column operations beat a Python row-by-row loop by 99.86% on 100,000 ledger entries.\n\nTax Anomaly Audit Compliance Engine is a personal portfolio project that checks a simulated general ledger for bad entries before anything else reads it. I built it because as a new student in the US I had to file my taxes on my own, and learning how to do that is where this project came from.\n\nThe validation step of its ETL pipeline runs plain rules: required fields present, a positive value, a date inside the ledger year, an account that belongs to its department, no duplicates, and tax equal to the category rate times the amount. The question was how to run them, one row at a time in a loop, or as operations over whole columns.\n\nSo I ran the same rules both ways. The column version won by a wide margin, and the result was the part that mattered: both flagged exactly the same 3,405 invalid entries, so the speed cost nothing in accuracy.\n\nSo validation runs as column operations, and a full ledger pass now fits inside every run instead of being saved for occasional batches.\n\nWhen you rewrite a slow row-by-row check, how do you prove the faster version flags exactly the same records?\n\n#Python #ETL",
+    "story_id": "tax-anomaly-audit-compliance-engine-3",
+    "approved_id": "chat-2026-12-14-tax-anomaly-audit-compliance-engine-3",
+    "post_id": "urn:li:ugcPost:7538324035311476737",
+    "posted_at": "2026-12-14T19:28:25+00:00",
+    "media": "document",
+    "trigger": "publish_now",
+    "factors": {
+      "media": "document",
+      "angle": "decision",
+      "hook": "measured_result",
+      "slot": "afternoon"
+    }
   }
 ]
