@@ -195,3 +195,14 @@ def test_an_approved_news_card_replaces_the_queued_image(tmp_path):
     replace_text("q1", "new", path=path, image="assets/approved/q1-news.png", alt_text="news alt")
     item = load_queue(path)[0]
     assert (item["image"], item["alt_text"]) == ("assets/approved/q1-news.png", "news alt")
+
+
+def test_the_news_band_sits_over_the_projects_own_chart(tmp_path):
+    from PIL import Image
+
+    chart = str(tmp_path / "chart.png")
+    Image.new("RGB", (1080, 1350), (17, 19, 21)).save(chart)
+    path = nc.render_news_over_chart({"title": "Snowflake adds anomaly detection to SQL", "source_name": "InfoQ", "day": "2026-12-14"},
+                                     chart, [{"number": "90%", "label": "of errors found after 43 entries"}])
+    assert path and Image.open(path).size == (1080, 1350)
+    assert nc.render_news_over_chart({"title": "x"}, str(tmp_path / "missing.png"), []) is None

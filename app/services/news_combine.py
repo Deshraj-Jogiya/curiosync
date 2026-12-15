@@ -379,3 +379,52 @@ def prepend_card(card_png: str, document_pdf: str) -> str | None:
         return out
     except Exception:
         return None
+
+
+def render_news_over_chart(news: dict, chart_png: str, results: list[dict]) -> str | None:
+    """The owner's choice (2026-12-15, option A): the news story in a band at the top, one line of his result, and the approved post's
+    own chart of the project below it, scaled to fit. None when the headline cannot fit or the chart cannot be read."""
+    from datetime import date as _date
+
+    from PIL import Image
+
+    from app.services import post_visual as pv
+
+    try:
+        src = Image.open(chart_png).convert("RGB")
+    except Exception:
+        return None
+    img, draw = pv._canvas()
+    accent, inner = pv.ACCENTS[0], pv.W - 2 * pv.MARGIN
+    try:
+        d = _date.fromisoformat(news.get("day", ""))
+        when = f"{d:%b} {d.day}"
+    except ValueError:
+        when = ""
+    y = 60
+    eyebrow = "  |  ".join(x for x in ("IN THE NEWS", (news.get("source_name") or "").upper(), when.upper()) if x)
+    draw.text((pv.MARGIN, y), eyebrow, font=pv._font(24, True), fill=accent)
+    y += 44
+    head = pv.fit_text(draw, news.get("title", ""), inner - 50, 3, [38, 34, 30, 28], bold=True)
+    if not head:
+        return None
+    font, lines = head
+    box_h = len(lines) * (font.size + 8) + 44
+    draw.rounded_rectangle([pv.MARGIN, y, pv.W - pv.MARGIN, y + box_h], radius=16, fill=pv.PANEL)
+    ty = y + 22
+    for ln in lines:
+        draw.text((pv.MARGIN + 25, ty), ln, font=font, fill=pv.TEXT)
+        ty += font.size + 8
+    y += box_h + 18
+    if results:
+        r = results[0]
+        line = pv.fit_text(draw, f"My test: {r['number']} {r['label']}", inner, 2, [30, 28, 26], bold=True)
+        if line:
+            for ln in line[1]:
+                draw.text((pv.MARGIN, y), ln, font=line[0], fill=accent)
+                y += line[0].size + 6
+            y += 6
+    room = pv.H - y
+    small = src.resize((int(src.width * room / src.height), room), Image.LANCZOS)
+    img.paste(small, ((pv.W - small.width) // 2, y))
+    return pv._save(img)

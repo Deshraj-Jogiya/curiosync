@@ -465,11 +465,15 @@ async def run_news_draft(settings, preview: bool = False) -> dict:
     # The news version gets its own card (the story and his results); a document post keeps its document, and a card that cannot be
     # made keeps the approved image.
     from app.services.approved_queue import image_copy
-    from app.services.news_combine import card_results, render_news_card
+    from app.services.news_combine import card_results, render_news_card, render_news_over_chart
 
     card = document = None
     results = await card_results(text, item["text"], settings)
-    if results:
+    chart = item.get("image") if item.get("image") and os.path.exists(item["image"]) else None
+    if chart:
+        # Option A (owner, 2026-12-15): the news band over the project's own approved chart.
+        card = render_news_over_chart(news, chart, results)
+    elif results:
         card = render_news_card(news, item.get("subject") or "", results, "simulated" in item["text"].lower())
     if card and item.get("document") and os.path.exists(item["document"]):
         # A document post keeps its pages, with the news card as page 1.
@@ -480,7 +484,8 @@ async def run_news_draft(settings, preview: bool = False) -> dict:
             card = None
     image_path = card or image_copy(item)
     alt_text = (f"News: {news.get('title')} ({news.get('source_name')}). My test, {item.get('subject')}: "
-                + "; ".join(f"{r['number']} {r['label']}" for r in results) + ".") if card else item.get("alt_text")
+                + "; ".join(f"{r['number']} {r['label']}" for r in results) + ". "
+                + (item.get("alt_text") or "")).strip() if card else item.get("alt_text")
     if preview:
         _write_pending({"draft": text, "format": item.get("format"), "subject": item.get("subject"), "image_path": image_path,
                         "document_path": document, "document_pages": [image_path] if document else [],
