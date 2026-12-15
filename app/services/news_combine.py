@@ -256,3 +256,102 @@ def save_pending(entry: dict | None, path: str | None = None) -> None:
 def waiting_for_news(today: date, hour: int, path: str | None = None) -> bool:
     """True while today's news version waits for approval and it is still before WAIT_FOR_NEWS_UNTIL."""
     return load_pending(path).get("date") == str(today) and hour < WAIT_FOR_NEWS_UNTIL
+
+
+# The image for a news version (2026-12-15). The approved post's own chart showed training loss while the news version's point was that
+# loss does not say what changed, so the news version gets its own card: the story it answers on top, his measured results below, in
+# the portfolio's graphite style. Every number on the card must be in the approved post; otherwise the approved image is kept.
+CARD_PROMPT = """From the LinkedIn post below, pick the one or two measured results that best answer the news it opens with.
+Return JSON only: {{"results": [{{"number": "...", "label": "..."}}]}}. "number" is a short figure exactly as the post writes it
+("1 of 5", "90%", "43", "1.779 to 1.650"); "label" says what it measured in at most 12 plain words.
+
+POST:
+{post}
+"""
+
+
+async def card_results(text: str, post: str, settings) -> list[dict]:
+    """One or two (number, label) results for the card, each number found in the approved post."""
+    import json as _json
+
+    from app.services.llm_service import call_llm_with_fallback
+
+    raw = await call_llm_with_fallback(messages=[{"role": "user", "content": CARD_PROMPT.format(post=text)}], settings=settings,
+                                       temperature=0, tier="write")
+    m = re.search(r"\{.*\}", raw or "", re.S)
+    try:
+        results = _json.loads(m.group())["results"] if m else []
+    except (ValueError, KeyError, TypeError):
+        return []
+    good = []
+    for r in results[:2]:
+        number, label = str(r.get("number", "")).strip(), str(r.get("label", "")).strip()
+        if number and label and len(label.split()) <= 14 and not unsupported_numbers(f"{number} {label}", post) \
+                and all(n in numbers_in(post) or n.replace(",", "") in {x.replace(",", "") for x in numbers_in(post)}
+                        for n in numbers_in(number)):
+            good.append({"number": number, "label": label})
+    return good
+
+
+def render_news_card(news: dict, subject: str, results: list[dict], simulated: bool = False) -> str | None:
+    """Portrait card: the news story on top, his results below. None when any text cannot fit without cutting."""
+    from datetime import date as _date
+
+    from app.services import post_visual as pv
+
+    img, draw = pv._canvas()
+    accent, inner = pv.ACCENTS[0], pv.W - 2 * pv.MARGIN
+    y = pv.MARGIN
+    try:
+        d = _date.fromisoformat(news.get("day", ""))
+        when = f"{d:%b} {d.day}"
+    except ValueError:
+        when = ""
+    eyebrow = "  |  ".join(x for x in ("IN THE NEWS", (news.get("source_name") or "").upper(), when.upper()) if x)
+    draw.text((pv.MARGIN, y), eyebrow, font=pv._font(26, True), fill=accent)
+    y += 56
+    head = pv.fit_text(draw, news.get("title", ""), inner - 60, 4, [46, 42, 38, 34, 30], bold=True)
+    if not head:
+        return None
+    hfont, hlines = head
+    box_h = len(hlines) * (hfont.size + 10) + 60
+    draw.rounded_rectangle([pv.MARGIN, y, pv.W - pv.MARGIN, y + box_h], radius=18, fill=pv.PANEL)
+    ty = y + 30
+    for ln in hlines:
+        draw.text((pv.MARGIN + 30, ty), ln, font=hfont, fill=pv.TEXT)
+        ty += hfont.size + 10
+    y += box_h + 60
+
+    tag = "MY TEST  |  PERSONAL PORTFOLIO PROJECT" + ("  |  SIMULATED DATA" if simulated else "")
+    tfit = pv.fit_text(draw, tag, inner, 2, [26, 24, 22, 20], bold=True)
+    if not tfit:
+        return None
+    for ln in tfit[1]:
+        draw.text((pv.MARGIN, y), ln, font=tfit[0], fill=accent)
+        y += tfit[0].size + 8
+    sfit = pv.fit_text(draw, subject, inner, 2, [40, 36, 32, 28], bold=True)
+    if not sfit:
+        return None
+    for ln in sfit[1]:
+        draw.text((pv.MARGIN, y + 6), ln, font=sfit[0], fill=pv.TEXT)
+        y += sfit[0].size + 10
+    draw.rectangle([pv.MARGIN, y + 24, pv.MARGIN + 120, y + 32], fill=accent)
+    y += 80
+
+    footer_top = pv.H - 150
+    slot = (footer_top - y) // max(1, len(results))
+    if slot < 200:
+        return None
+    for r in results:
+        nfit = pv.fit_text(draw, r["number"], inner, 1, [104, 92, 80, 68, 56], bold=True)
+        lfit = pv.fit_text(draw, r["label"], inner, 2, [34, 32, 30, 28])
+        if not nfit or not lfit:
+            return None
+        draw.text((pv.MARGIN, y), r["number"], font=nfit[0], fill=accent)
+        ly = y + nfit[0].size + 22
+        for ln in lfit[1]:
+            draw.text((pv.MARGIN, ly), ln, font=lfit[0], fill=pv.TEXT)
+            ly += lfit[0].size + 8
+        y += slot
+    pv._footer(draw)
+    return pv._save(img)

@@ -136,6 +136,11 @@ async def test_a_news_preview_shows_the_version_but_changes_no_queue_or_pending(
         return candidates[0] if candidates else None
 
     monkeypatch.setattr(nc, "select_news", fake_select)
+
+    async def fake_results(text, post, settings):
+        return []
+
+    monkeypatch.setattr(nc, "card_results", fake_results)
     written = []
     monkeypatch.setattr(github_cron, "_write_pending", lambda result, preview=False: written.append(preview))
     out = await github_cron.run_news_draft(None, preview=True)
@@ -158,3 +163,35 @@ async def test_the_model_can_turn_down_every_story_and_its_number_is_bounded(mon
     assert await nc.select_news(cands, POST, date(2026, 12, 14), None) is None
     assert (await nc.select_news(cands, POST, date(2026, 12, 14), None))["title"] == "b"
     assert await nc.select_news(cands, POST, date(2026, 12, 14), None) is None
+
+
+def test_the_news_card_draws_the_story_and_results():
+    from PIL import Image
+
+    path = nc.render_news_card({"title": "Snowflake adds anomaly detection to SQL", "source_name": "InfoQ", "day": "2026-12-14"},
+                               "Ledger review", [{"number": "90%", "label": "of errors found after 43 entries"}], simulated=True)
+    assert path and Image.open(path).size == (1080, 1350)
+
+
+@pytest.mark.asyncio
+async def test_card_results_keep_only_numbers_from_the_approved_post(monkeypatch):
+    from app.services import llm_service
+
+    async def fake_llm(**kwargs):
+        return '{"results": [{"number": "90%", "label": "of errors found"}, {"number": "4,000", "label": "firms use it"}]}'
+
+    monkeypatch.setattr(llm_service, "call_llm_with_fallback", fake_llm)
+    assert await nc.card_results("post", POST, None) == [{"number": "90%", "label": "of errors found"}]
+
+
+def test_an_approved_news_card_replaces_the_queued_image(tmp_path):
+    import json
+
+    from app.services.approved_queue import load_queue, replace_text
+
+    path = str(tmp_path / "queue.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump([{"id": "q1", "text": "old", "image": "assets/approved/q1.png", "alt_text": "old alt"}], f)
+    replace_text("q1", "new", path=path, image="assets/approved/q1-news.png", alt_text="news alt")
+    item = load_queue(path)[0]
+    assert (item["image"], item["alt_text"]) == ("assets/approved/q1-news.png", "news alt")

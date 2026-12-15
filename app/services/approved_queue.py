@@ -69,8 +69,8 @@ def unposted(history: list[dict], path: str | None = None) -> list[dict]:
 
 
 def replace_text(item_id: str, text: str, history_entry: dict | None = None, news: dict | None = None,
-                 path: str | None = None) -> bool:
-    """Swap an approved post's text for its approved news version, keeping its media and post day."""
+                 path: str | None = None, image: str | None = None, alt_text: str | None = None) -> bool:
+    """Swap an approved post's text (and image, when the news version has its own card) for its approved news version."""
     queue = load_queue(path)
     for item in queue:
         if item["id"] == item_id:
@@ -79,6 +79,9 @@ def replace_text(item_id: str, text: str, history_entry: dict | None = None, new
                 item["history_entry"] = history_entry
             if news:
                 item["news"] = news
+            if image:
+                item["image"] = image
+                item["alt_text"] = alt_text or item.get("alt_text")
             break
     else:
         return False
