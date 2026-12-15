@@ -17,7 +17,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from app.services import market_skills
-from app.services.post_rules import MAX_CHARS, numbers_in, repetition_problems, unsupported_numbers, unsupported_tools
+from app.services.post_rules import MAX_CHARS, MIN_CHARS, numbers_in, repetition_problems, unsupported_numbers, unsupported_tools
 from app.utils.timezone import PHOENIX_TZ
 
 PENDING_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "news_pending.json")
@@ -111,16 +111,27 @@ def pick_news(items: list[dict], day: date, profile_terms: set[str] | None = Non
     return best
 
 
-COMBINE_PROMPT = """Below are an APPROVED POST, which the owner already approved for LinkedIn today, and a NEWS story from {source}
-({day}). Turn them into one post that opens with the news.
+# Shaped on the June-October 2026 daily posts (the old PERSONALIZED_POST_PROMPT, commit 702674b), which drew about twice today's
+# impressions: the news is the subject, the post names the engineering problem behind it, and his own work answers that problem
+# with its result. The owner's review of the first test (2026-12-15): a news paragraph glued onto the approved post "is missing the
+# point": it neither said what the news means nor showed his achievement.
+COMBINE_PROMPT = """Write one LinkedIn post that uses today's NEWS to show the owner's own work. Sources: the NEWS story from {source}
+({day}) and the owner's APPROVED POST about his project (already approved, every fact in it is true).
 
-1. First paragraph, two or three sentences: what happened, naming {source}. Use only facts in NEWS. No opinion about the company,
-   no number or claim NEWS does not state.
-2. Then one sentence that links the news to the work in the approved post through what they share ({skills}). Say plainly that the
-   work is the owner's own project; never suggest the news is about it.
-3. Then the approved post, keeping every number, result, the word "simulated" if it is there, and its closing question. You may cut
-   or shorten its first line so the opening is not said twice, and drop a sentence to keep the length.
-Write in the first person, plain words, no new hashtags (keep the approved post's own), at most {max_chars} characters. Return only
+Structure, in this order, short paragraphs separated by blank lines:
+1. Hook, one line: the point the news raises for people who build with {skills}, as a sharp claim or question. Not a summary.
+2. The news in two sentences: what happened, naming {source}, with the most concrete detail NEWS gives. Only facts in NEWS.
+3. The engineering problem underneath it, one or two sentences: what anyone building or using this has to get right. This is the
+   bridge, so it must be a real technical question the owner's project answers, not "both use {skills}".
+4. His work as the answer: "I tested this in my own project..." then what he did and the headline result with its numbers, taken
+   from the APPROVED POST. Keep "simulated" if the approved post says it. Two or three short paragraphs at most; cut detail that
+   does not serve the point.
+5. The takeaway, one or two sentences: what his result means for the news story or for people building the same thing.
+6. A closing question to readers, specific to the topic.
+7. The approved post's hashtags.
+
+Rules: first person, confident and plain, no hype words, no emoji, no markdown. Never suggest the news is about his project or that
+he worked with the company. No number, tool or claim that is in neither source. {min_chars} to {max_chars} characters. Return only
 the post.
 {problems}
 APPROVED POST:
@@ -138,10 +149,14 @@ def combined_problems(text: str, post: str, news: dict) -> list[str]:
     allowed = f"{post}\n{news.get('title', '')}\n{news.get('summary', '')}"
     problems = [f"number '{n}' is in neither the approved post nor the news" for n in unsupported_numbers(text, allowed)]
     problems += [f"names '{t}', which neither the approved post nor the news mentions" for t in unsupported_tools(text, allowed)]
+    # The headline result (the numbers in the approved post's opening lines) must stay; other details may be cut for the point.
     kept = numbers_in(text)
-    lost = sorted(n for n in numbers_in(post) if n not in kept and len(re.sub(r"\D", "", n)) > 1)
+    head = "\n".join([l for l in post.splitlines() if l.strip()][:2])
+    lost = sorted(n for n in numbers_in(head) if n not in kept and len(re.sub(r"\D", "", n)) > 1)
     if lost:
-        problems.append(f"drops the approved post's result(s) {', '.join(lost)}")
+        problems.append(f"drops the headline result(s) {', '.join(lost)}")
+    if not re.search(r"\b(I|[Mm]y)\b", text):
+        problems.append("does not say the work is his own (first person)")
     if re.search(r"\bsimulated\b", post, re.I) and not re.search(r"\bsimulated\b", text, re.I):
         problems.append("drops that the data was simulated")
     if news.get("source_name") and news["source_name"].lower() not in text.lower():
@@ -163,7 +178,7 @@ async def combine(post: str, news: dict, settings) -> tuple[str | None, list[str
     for _ in range(MAX_TRIES):
         ask = COMBINE_PROMPT.format(
             source=news.get("source_name", "the source"), day=news.get("day", ""), skills=", ".join(news.get("skills", [])),
-            max_chars=MAX_CHARS - 100, post=post, title=news.get("title", ""), summary=(news.get("summary") or "")[:600],
+            min_chars=MIN_CHARS, max_chars=MAX_CHARS - 100, post=post, title=news.get("title", ""), summary=(news.get("summary") or "")[:600],
             problems=("\nYOUR LAST VERSION WAS REJECTED FOR:\n" + "\n".join(f"- {p}" for p in problems) + "\n") if problems else "")
         text = _finish(await call_llm_with_fallback(messages=[{"role": "user", "content": ask}], settings=settings, temperature=0.5,
                                                     tier="write"))

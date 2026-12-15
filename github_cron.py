@@ -425,7 +425,7 @@ async def run_news_draft(settings, preview: bool = False) -> dict:
 
     today = today_phoenix()
     history = load_history()
-    if post_format_for(today) is None:
+    if post_format_for(today) is None and not preview:
         return {"news": f"no post on {today:%A}"}
     if not preview and any(h.get("date") == str(today) for h in history):
         return {"news": "already posted today"}

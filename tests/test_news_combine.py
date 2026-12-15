@@ -61,7 +61,7 @@ def test_a_news_version_that_invents_a_number_or_drops_a_result_or_the_source_fa
             "On ledger data, opening entries by risk found 90% of the errors after 43 entries.\n\nWhich order do you review alerts in?")
     problems = " | ".join(nc.combined_problems(text, POST, NEWS))
     assert "4000" in problems.replace(",", "")
-    assert "1108" in problems.replace(",", "")
+    assert "1108" in problems.replace(",", "")  # in the headline
     assert "simulated" in problems
     assert "InfoQ" in problems
 
