@@ -293,3 +293,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-13 05:16:40 | **SKIPPED** | publish: no post on Saturday, draft: the next open day, Mon Jan 4, is more than 20 days away; drafting starts Dec 15 |
 | 2026-12-14 04:27:25 | **SKIPPED** | publish: no post on Sunday, draft: the next open day, Mon Jan 4, is more than 20 days away; drafting starts Dec 15 |
 | 2026-12-14 19:28:26 | **POSTED** | publish: posted chat-2026-12-14-tax-anomaly-audit-compliance-engine-3 |
+| 2026-12-15 02:16:10 | **NEWS** | news: preview: TechCrunch (2026-12-14): Google’s new Gemini agent takes on Muse and Instinct + chat-2026-12-16-sentence-transformers-multi-task-learnin-1 |
