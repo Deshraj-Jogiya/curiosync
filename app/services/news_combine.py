@@ -97,10 +97,10 @@ def pick_news(items: list[dict], day: date, profile_terms: set[str] | None = Non
 
 
 def rank_news(items: list[dict], day: date, profile_terms: set[str] | None = None, story_terms: set[str] | frozenset = frozenset(),
-              data: dict | None = None) -> list[dict]:
+              data: dict | None = None, window: tuple[date, date] | None = None) -> list[dict]:
     """Stories from the post's window that name at least one of his skills (not only a general one), best first: same-day news
     first; then the story sharing the most skills with the post's own project, then with his profile."""
-    start, end = news_window(day)
+    start, end = window or news_window(day)
     ranked = []
     for item in items:
         d = published_day(item)

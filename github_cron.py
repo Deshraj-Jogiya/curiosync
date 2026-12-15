@@ -429,24 +429,34 @@ async def run_news_draft(settings, preview: bool = False) -> dict:
         return {"news": f"no post on {today:%A}"}
     if not preview and any(h.get("date") == str(today) for h in history):
         return {"news": "already posted today"}
-    # A preview (a test) uses the next approved post whatever its day, shows the news version on the run page and changes nothing.
-    item = next_approved(history)
-    if item is None:
+    # A preview (a test) tries the next few approved posts against the last three days of news, shows the first news version on
+    # the run page and changes nothing.
+    from app.services.approved_queue import unposted
+
+    queue = unposted(history)[:4] if preview else [i for i in [next_approved(history)] if i]
+    if not queue:
         return {"news": "nothing approved for today"}
-    if item.get("news") and not preview:
-        return {"news": f"{item['id']} already opens with news"}
-    start, end = news_window(today)
+    if queue[0].get("news") and not preview:
+        return {"news": f"{queue[0]['id']} already opens with news"}
+    start, end = (today - timedelta(days=3), today) if preview else news_window(today)
     items = await fetch_news(settings, since=start, limit=None)
     # market_skills keeps only the skills employers ask for that his own work shows, so any of them ties a story to him.
     profile_terms = {x["term"] for x in market_skills.demanded()}
-    story_id = (item.get("history_entry") or {}).get("story_id")
-    story = next((st for st in load_stories() if st["id"] == story_id), None) if story_id else None
-    story_terms = {x["term"] for x in market_skills.story_skills(story)} if story else set()
-    candidates = rank_news(items, today, profile_terms, story_terms)
-    news = await select_news(candidates, item["text"], today, settings)
+    stories = load_stories()
+    item = news = None
+    tried = []
+    for item in queue:
+        story_id = (item.get("history_entry") or {}).get("story_id")
+        story = next((st for st in stories if st["id"] == story_id), None) if story_id else None
+        story_terms = {x["term"] for x in market_skills.story_skills(story)} if story else set()
+        candidates = rank_news(items, today, profile_terms, story_terms, window=(start, end))
+        news = await select_news(candidates, item["text"], today, settings)
+        tried.append(f"{item['id']}: {len(candidates)} candidates")
+        if news:
+            break
     if news is None:
-        return {"news": f"no story from {start:%a %b} {start.day} to {end:%a %b} {end.day} fits the post ({len(items)} read, "
-                        f"{len(candidates)} name his skills); the approved post goes out as it is"}
+        return {"news": f"no story from {start:%a %b} {start.day} to {end:%a %b} {end.day} fits ({len(items)} read; "
+                        f"{'; '.join(tried)}); the approved post goes out as it is"}
     text, problems = await combine(item["text"], news, settings)
     if text is None:
         return {"news": f"news version of {item['id']} failed the checks: {'; '.join(problems)}"}

@@ -119,7 +119,7 @@ async def test_a_news_preview_shows_the_version_but_changes_no_queue_or_pending(
     monkeypatch.setattr("app.utils.timezone.today_phoenix", lambda: date(2026, 12, 14))
     monkeypatch.setattr("app.services.post_plan.load_history", lambda: [{"date": "2026-12-14"}])
     item = {"id": "q2", "text": POST, "post_day": "2026-12-16", "history_entry": {}}
-    monkeypatch.setattr("app.services.approved_queue.next_approved", lambda h: item)
+    monkeypatch.setattr("app.services.approved_queue.unposted", lambda h: [item])
     monkeypatch.setattr("app.services.approved_queue.image_copy", lambda i: None)
     monkeypatch.setattr("app.services.market_skills.load", lambda path=None: DATA)
 
