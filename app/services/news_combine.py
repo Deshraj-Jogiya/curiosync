@@ -150,6 +150,9 @@ async def select_news(candidates: list[dict], post: str, day: date, settings) ->
     answer = await call_llm_with_fallback(
         messages=[{"role": "user", "content": SELECT_PROMPT.format(day=day, post=post, stories=stories)}],
         settings=settings, temperature=0, tier="write")
+    import logging
+
+    logging.getLogger(__name__).info("News choice from %d stories: %r", len(candidates), (answer or "")[:200])
     m = re.search(r"\d+", answer or "")
     n = int(m.group()) if m else 0
     return candidates[n - 1] if 1 <= n <= len(candidates) else None
