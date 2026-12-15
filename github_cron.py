@@ -416,7 +416,7 @@ async def run_news_draft(settings, preview: bool = False) -> dict:
     approval. Nothing is offered when no story names one of his skills; the approved post then goes out as it is."""
     from app.services import market_skills
     from app.services.approved_queue import next_approved
-    from app.services.news_combine import combine, news_window, pick_news, save_pending
+    from app.services.news_combine import combine, news_window, rank_news, save_pending, select_news
     from app.services.news_service import fetch_news
     from app.services.post_plan import load_history
     from app.services.story_bank import load_stories
@@ -442,10 +442,11 @@ async def run_news_draft(settings, preview: bool = False) -> dict:
     story_id = (item.get("history_entry") or {}).get("story_id")
     story = next((st for st in load_stories() if st["id"] == story_id), None) if story_id else None
     story_terms = {x["term"] for x in market_skills.story_skills(story)} if story else set()
-    news = pick_news(items, today, profile_terms, story_terms)
+    candidates = rank_news(items, today, profile_terms, story_terms)
+    news = await select_news(candidates, item["text"], today, settings)
     if news is None:
-        return {"news": f"no story from {start:%a %b} {start.day} to {end:%a %b} {end.day} names one of his skills ({len(items)} read); "
-                        "the approved post goes out as it is"}
+        return {"news": f"no story from {start:%a %b} {start.day} to {end:%a %b} {end.day} fits the post ({len(items)} read, "
+                        f"{len(candidates)} name his skills); the approved post goes out as it is"}
     text, problems = await combine(item["text"], news, settings)
     if text is None:
         return {"news": f"news version of {item['id']} failed the checks: {'; '.join(problems)}"}

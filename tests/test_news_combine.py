@@ -131,9 +131,30 @@ async def test_a_news_preview_shows_the_version_but_changes_no_queue_or_pending(
 
     monkeypatch.setattr("app.services.news_service.fetch_news", fake_fetch)
     monkeypatch.setattr(nc, "combine", fake_combine)
+
+    async def fake_select(candidates, post, day, settings):
+        return candidates[0] if candidates else None
+
+    monkeypatch.setattr(nc, "select_news", fake_select)
     written = []
     monkeypatch.setattr(github_cron, "_write_pending", lambda result, preview=False: written.append(preview))
     out = await github_cron.run_news_draft(None, preview=True)
     assert out["news"].startswith("preview: InfoQ")
     assert written == [True]
     assert nc.load_pending() == {}
+
+
+@pytest.mark.asyncio
+async def test_the_model_can_turn_down_every_story_and_its_number_is_bounded(monkeypatch):
+    from app.services import llm_service
+
+    answers = iter(["0", "2", "9"])
+
+    async def fake_llm(**kwargs):
+        return next(answers)
+
+    monkeypatch.setattr(llm_service, "call_llm_with_fallback", fake_llm)
+    cands = [{"title": "a", "day": "2026-12-14"}, {"title": "b", "day": "2026-12-14"}]
+    assert await nc.select_news(cands, POST, date(2026, 12, 14), None) is None
+    assert (await nc.select_news(cands, POST, date(2026, 12, 14), None))["title"] == "b"
+    assert await nc.select_news(cands, POST, date(2026, 12, 14), None) is None

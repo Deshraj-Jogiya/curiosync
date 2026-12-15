@@ -91,10 +91,17 @@ def skills_named(text: str, data: dict | None = None) -> list[str]:
 
 def pick_news(items: list[dict], day: date, profile_terms: set[str] | None = None, story_terms: set[str] | frozenset = frozenset(),
               data: dict | None = None) -> dict | None:
-    """The story to open the post with: one from the post's window that names at least one of his skills (not only a general one).
-    Same-day news first; then the story sharing the most skills with the post's own project, then with his profile."""
+    """The best-ranked candidate (see rank_news), or None."""
+    ranked = rank_news(items, day, profile_terms, story_terms, data)
+    return ranked[0] if ranked else None
+
+
+def rank_news(items: list[dict], day: date, profile_terms: set[str] | None = None, story_terms: set[str] | frozenset = frozenset(),
+              data: dict | None = None) -> list[dict]:
+    """Stories from the post's window that name at least one of his skills (not only a general one), best first: same-day news
+    first; then the story sharing the most skills with the post's own project, then with his profile."""
     start, end = news_window(day)
-    best, best_key = None, None
+    ranked = []
     for item in items:
         d = published_day(item)
         if d is None or not start <= d <= end:
@@ -106,9 +113,45 @@ def pick_news(items: list[dict], day: date, profile_terms: set[str] | None = Non
             continue
         in_title = set(skills_named(item.get("title", ""), data)) & terms
         key = ((end - d).days, -len(terms & set(story_terms)), -len(in_title), -len(terms), -item.get("relevance_score", 0.8))
-        if best_key is None or key < best_key:
-            best, best_key = {**item, "skills": sorted(terms), "day": str(d)}, key
-    return best
+        ranked.append((key, {**item, "skills": sorted(terms), "day": str(d)}))
+    return [it for _, it in sorted(ranked, key=lambda x: x[0])]
+
+
+MAX_CANDIDATES = 12
+# A shared skill name is not a reason to connect a story to the post: the first test tied a Claude widgets launch to a LoRA fine-tuning
+# experiment because both mention LLMs (2026-12-15). The model picks the story the project genuinely answers, or none.
+SELECT_PROMPT = """Below is a LinkedIn post about the owner's own project and a numbered list of today's tech news stories.
+Pick the ONE story whose underlying engineering problem this project directly speaks to, so that a post could honestly say "this
+news raises question X, and my project tested X". Same topic area is required (for example, a story about model fine-tuning or
+evaluation for a fine-tuning project; a data pipeline outage for a pipeline project). Sharing a broad word like LLM, AI or Python is
+NOT enough; a product launch, a lawsuit, a deal or a funding round almost never qualifies. Prefer a story from {day} when two fit
+equally well. If none fits, answer 0.
+
+Answer with only the number.
+
+PROJECT POST:
+{post}
+
+STORIES:
+{stories}
+"""
+
+
+async def select_news(candidates: list[dict], post: str, day: date, settings) -> dict | None:
+    """The candidate the project genuinely answers, chosen by the model, or None."""
+    from app.services.llm_service import call_llm_with_fallback
+
+    candidates = candidates[:MAX_CANDIDATES]
+    if not candidates:
+        return None
+    stories = "\n".join(f"{n}. [{c.get('day')}, {c.get('source_name')}] {c.get('title', '')}: {(c.get('summary') or '')[:300]}"
+                        for n, c in enumerate(candidates, 1))
+    answer = await call_llm_with_fallback(
+        messages=[{"role": "user", "content": SELECT_PROMPT.format(day=day, post=post, stories=stories)}],
+        settings=settings, temperature=0, tier="write")
+    m = re.search(r"\d+", answer or "")
+    n = int(m.group()) if m else 0
+    return candidates[n - 1] if 1 <= n <= len(candidates) else None
 
 
 # Shaped on the June-October 2026 daily posts (the old PERSONALIZED_POST_PROMPT, commit 702674b), which drew about twice today's
