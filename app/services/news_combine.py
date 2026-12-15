@@ -355,3 +355,27 @@ def render_news_card(news: dict, subject: str, results: list[dict], simulated: b
         y += slot
     pv._footer(draw)
     return pv._save(img)
+
+
+def prepend_card(card_png: str, document_pdf: str) -> str | None:
+    """A copy of the approved document with the news card as its first page (a document post keeps its pages). None on failure."""
+    import tempfile
+
+    from PIL import Image
+    from pypdf import PdfReader, PdfWriter
+
+    try:
+        fd, card_pdf = tempfile.mkstemp(prefix="curiosync_card_", suffix=".pdf")
+        os.close(fd)
+        Image.open(card_png).convert("RGB").save(card_pdf, "PDF", resolution=150)
+        writer = PdfWriter()
+        for src in (card_pdf, document_pdf):
+            for page in PdfReader(src).pages:
+                writer.add_page(page)
+        fd, out = tempfile.mkstemp(prefix="curiosync_doc_", suffix=".pdf")
+        os.close(fd)
+        with open(out, "wb") as f:
+            writer.write(f)
+        return out
+    except Exception:
+        return None

@@ -467,22 +467,30 @@ async def run_news_draft(settings, preview: bool = False) -> dict:
     from app.services.approved_queue import image_copy
     from app.services.news_combine import card_results, render_news_card
 
-    card = None
-    if not item.get("document"):
-        results = await card_results(text, item["text"], settings)
-        if results:
-            card = render_news_card(news, item.get("subject") or "", results, "simulated" in item["text"].lower())
+    card = document = None
+    results = await card_results(text, item["text"], settings)
+    if results:
+        card = render_news_card(news, item.get("subject") or "", results, "simulated" in item["text"].lower())
+    if card and item.get("document") and os.path.exists(item["document"]):
+        # A document post keeps its pages, with the news card as page 1.
+        from app.services.news_combine import prepend_card
+
+        document = prepend_card(card, item["document"])
+        if document is None:
+            card = None
     image_path = card or image_copy(item)
     alt_text = (f"News: {news.get('title')} ({news.get('source_name')}). My test, {item.get('subject')}: "
                 + "; ".join(f"{r['number']} {r['label']}" for r in results) + ".") if card else item.get("alt_text")
     if preview:
         _write_pending({"draft": text, "format": item.get("format"), "subject": item.get("subject"), "image_path": image_path,
+                        "document_path": document, "document_pages": [image_path] if document else [],
                         "history_entry": entry, "post_day": item.get("post_day"), "news": entry["news"],
                         "compliance": {"issues": []}}, preview=True)
         _set_output("has_preview", "true")
         return {"news": f"preview: {news['source_name']} ({news['day']}): {news['title']} + {item['id']}"}
     _write_pending({"draft": text, "format": item.get("format"), "subject": item.get("subject"), "alt_text": alt_text,
                     "image_path": image_path if card else None,
+                    "document_path": document, "document_pages": [image_path] if document else [],
                     "history_entry": entry, "post_day": str(today), "replaces": item["id"], "news": entry["news"],
                     "compliance": {"issues": []}})
     save_pending({"date": str(today), "replaces": item["id"], "run": os.getenv("GITHUB_RUN_ID", "")})
@@ -672,8 +680,12 @@ async def run_approve(access_token: str, raw_sub: str, settings):
             os.makedirs(os.path.join("assets", "approved"), exist_ok=True)
             new_image = f"assets/approved/{meta['replaces']}-news.png"
             shutil.copy(image, new_image)
+        new_document = None
+        if os.path.exists(document):
+            new_document = f"assets/approved/{meta['replaces']}-news_doc.pdf"
+            shutil.copy(document, new_document)
         replace_text(meta["replaces"], text, meta.get("history_entry"), meta.get("news"), image=new_image,
-                     alt_text=meta.get("alt_text") if new_image else None)
+                     alt_text=meta.get("alt_text") if new_image else None, document=new_document)
         save_pending(None)
         steps = {"approved": f"news version of {meta['replaces']} ({meta.get('subject')})"}
         steps["publish"] = await publish_due(access_token, raw_sub, settings)
