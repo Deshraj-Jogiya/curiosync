@@ -1,0 +1,111 @@
+"""News opens the Monday/Wednesday/Friday posts (owner, 2026-12-14): Monday takes Saturday-to-Monday news, Wednesday Tuesday and
+Wednesday, Friday Thursday and Friday; same-day news first; a story must name one of his skills."""
+
+from datetime import date
+
+import pytest
+
+from app.services import news_combine as nc
+
+DATA = {"skills": [{"term": t, "share": 30, "evidence": "work"} for t in ("Python", "Snowflake", "dbt", "SQL", "Excel")]}
+
+
+def news(title, day, source="InfoQ", summary="", score=0.9):
+    return {"title": title, "summary": summary, "source_name": source, "published_at": f"{day}T18:00:00+00:00",
+            "relevance_score": score, "url": "https://example.com/a"}
+
+
+def test_each_post_day_takes_news_from_the_days_since_the_last_post_day():
+    assert nc.news_window(date(2026, 12, 14)) == (date(2026, 12, 12), date(2026, 12, 14))  # Monday: Sat-Mon
+    assert nc.news_window(date(2026, 12, 16)) == (date(2026, 12, 15), date(2026, 12, 16))  # Wednesday: Tue-Wed
+    assert nc.news_window(date(2026, 12, 18)) == (date(2026, 12, 17), date(2026, 12, 18))  # Friday: Thu-Fri
+
+
+def test_same_day_news_wins_over_an_earlier_day_that_names_more_skills():
+    items = [news("Snowflake and dbt ship a joint Python SDK", "2026-12-12"), news("Snowflake cuts warehouse prices", "2026-12-14")]
+    pick = nc.pick_news(items, date(2026, 12, 14), None, data=DATA)
+    assert pick["title"] == "Snowflake cuts warehouse prices"
+    assert pick["day"] == "2026-12-14"
+
+
+def test_earlier_days_in_the_window_are_used_when_the_post_day_has_nothing():
+    items = [news("A phone launch", "2026-12-14"), news("dbt adds unit tests", "2026-12-13"),
+             news("Python 4 plans", "2026-12-10")]  # Dec 10 is outside Monday's window
+    assert nc.pick_news(items, date(2026, 12, 14), None, data=DATA)["title"] == "dbt adds unit tests"
+
+
+def test_a_story_that_names_only_a_general_skill_or_nothing_is_not_used():
+    items = [news("New Excel shortcuts", "2026-12-14"), news("A phone launch", "2026-12-14")]
+    assert nc.pick_news(items, date(2026, 12, 14), None, data=DATA) is None
+
+
+def test_the_story_sharing_the_post_projects_skills_comes_first_on_the_same_day():
+    items = [news("Python tooling survey", "2026-12-14", score=1.0), news("dbt and SQL testing", "2026-12-14", score=0.8)]
+    assert nc.pick_news(items, date(2026, 12, 14), None, {"dbt"}, data=DATA)["title"] == "dbt and SQL testing"
+
+
+POST = ("On simulated ledger data, opening entries by risk found 90% of the errors after 43 entries instead of 1,108.\n\n"
+        "Which order do you review alerts in when the rules and the model disagree?")
+NEWS = {"title": "Snowflake adds anomaly detection to SQL", "summary": "The feature flags outliers in tables.",
+        "source_name": "InfoQ", "day": "2026-12-14", "skills": ["Snowflake", "SQL"]}
+
+
+def test_a_clean_news_version_passes():
+    text = ("InfoQ reports that Snowflake added anomaly detection to SQL, flagging outliers in tables.\n\n"
+            "My own project asks the same question on a ledger. " + POST)
+    assert nc.combined_problems(text, POST, NEWS) == []
+
+
+def test_a_news_version_that_invents_a_number_or_drops_a_result_or_the_source_fails():
+    text = ("Snowflake added anomaly detection used by 4,000 firms.\n\n"
+            "On ledger data, opening entries by risk found 90% of the errors after 43 entries.\n\nWhich order do you review alerts in?")
+    problems = " | ".join(nc.combined_problems(text, POST, NEWS))
+    assert "4000" in problems.replace(",", "")
+    assert "1108" in problems.replace(",", "")
+    assert "simulated" in problems
+    assert "InfoQ" in problems
+
+
+def test_the_approved_post_waits_for_the_news_version_only_until_noon(tmp_path):
+    path = str(tmp_path / "news_pending.json")
+    nc.save_pending({"date": "2026-12-14", "replaces": "q1"}, path)
+    assert nc.waiting_for_news(date(2026, 12, 14), 9, path)
+    assert not nc.waiting_for_news(date(2026, 12, 14), 12, path)
+    assert not nc.waiting_for_news(date(2026, 12, 16), 9, path)
+    nc.save_pending(None, path)
+    assert not nc.waiting_for_news(date(2026, 12, 14), 9, path)
+
+
+def test_an_approved_news_version_replaces_the_queued_text_and_keeps_its_media(tmp_path):
+    import json
+
+    from app.services.approved_queue import load_queue, replace_text
+
+    path = str(tmp_path / "queue.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump([{"id": "q1", "text": "old", "image": "assets/approved/q1.png", "post_day": "2026-12-14"}], f)
+    assert replace_text("q1", "new", {"story_id": "s"}, {"title": "t"}, path)
+    item = load_queue(path)[0]
+    assert (item["text"], item["image"], item["news"]["title"]) == ("new", "assets/approved/q1.png", "t")
+
+
+@pytest.mark.asyncio
+async def test_publishing_waits_while_todays_news_version_waits_for_approval(monkeypatch, tmp_path):
+    import github_cron
+
+    monkeypatch.setattr(nc, "PENDING_PATH", str(tmp_path / "news_pending.json"))
+    monkeypatch.setattr("app.utils.timezone.today_phoenix", lambda: date(2026, 12, 14))
+    monkeypatch.setattr("app.services.post_plan.load_history", lambda: [])
+    nc.save_pending({"date": "2026-12-14", "replaces": "q1"})
+    out = await github_cron.publish_due("token", "sub", None)
+    assert out.startswith("today's news version waits for approval")
+
+
+def test_loose_words_in_news_do_not_count_as_skills():
+    """2026-12-14 live run: "prompt hopes" read as LLM, "chip pipeline" as ETL, Elastic's "SPARK program" as Spark."""
+    data = {"skills": [{"term": t, "share": 30, "evidence": "work"} for t in ("LLM", "ETL", "Spark", "Python")]}
+    assert nc.skills_named("Oil falls as events prompt hopes of a deal", data) == []
+    assert nc.skills_named("He built an illicit chip pipeline", data) == []
+    assert nc.skills_named("Elastic's SPARK program for partners", data) == []
+    assert nc.skills_named("Gemini Spark gets a makeover", data) == ["LLM"]
+    assert nc.skills_named("OpenAI ships GPT-6.3; Apache Spark 5 adds a Python API", data) == ["LLM", "Spark", "Python"]

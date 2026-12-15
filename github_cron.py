@@ -219,6 +219,8 @@ def _write_pending(result: dict, preview: bool = False):
         "story_id": (result.get("history_entry") or {}).get("story_id"),
         "document_title": result.get("document_title"),
         "document_story_ids": result.get("document_story_ids") or [],
+        "replaces": result.get("replaces"),
+        "news": result.get("news"),
         "pages": len(os.listdir(os.path.join(PENDING_DIR, "pages"))) if os.path.isdir(os.path.join(PENDING_DIR, "pages")) else 0,
     }
     with open(os.path.join(PENDING_DIR, "meta.json"), "w", encoding="utf-8") as f:
@@ -363,6 +365,10 @@ async def publish_due(access_token: str, raw_sub: str, settings) -> str:
     hour = phoenix_hour()
     if not PUBLISH_HOURS[0] <= hour < PUBLISH_HOURS[1]:
         return f"outside the publishing window ({PUBLISH_HOURS[0]}:00-{PUBLISH_HOURS[1]}:00 Arizona); the post waits for the next post day"
+    from app.services.news_combine import WAIT_FOR_NEWS_UNTIL, waiting_for_news
+
+    if waiting_for_news(today, hour):
+        return f"today's news version waits for approval; the approved post goes out as it is from {WAIT_FOR_NEWS_UNTIL}:00 Arizona"
     if any(h.get("date") == str(today) for h in history):
         return "already posted today"
     item = next_approved(history)
@@ -405,6 +411,53 @@ async def publish_due(access_token: str, raw_sub: str, settings) -> str:
     return f"posted {item['id']}"
 
 
+async def run_news_draft(settings) -> dict:
+    """Post-day step (Mon/Wed/Fri morning): open today's approved post with a news story from its window and offer that version for
+    approval. Nothing is offered when no story names one of his skills; the approved post then goes out as it is."""
+    from app.services import market_skills
+    from app.services.approved_queue import next_approved
+    from app.services.news_combine import combine, news_window, pick_news, save_pending
+    from app.services.news_service import fetch_news
+    from app.services.post_plan import load_history
+    from app.services.story_bank import load_stories
+    from app.services.summarizer_service import post_format_for
+    from app.utils.timezone import today_phoenix
+
+    today = today_phoenix()
+    history = load_history()
+    if post_format_for(today) is None:
+        return {"news": f"no post on {today:%A}"}
+    if any(h.get("date") == str(today) for h in history):
+        return {"news": "already posted today"}
+    item = next_approved(history)
+    if item is None:
+        return {"news": "nothing approved for today"}
+    if item.get("news"):
+        return {"news": f"{item['id']} already opens with news"}
+    start, end = news_window(today)
+    items = await fetch_news(settings, since=start, limit=None)
+    # market_skills keeps only the skills employers ask for that his own work shows, so any of them ties a story to him.
+    profile_terms = {x["term"] for x in market_skills.demanded()}
+    story_id = (item.get("history_entry") or {}).get("story_id")
+    story = next((st for st in load_stories() if st["id"] == story_id), None) if story_id else None
+    story_terms = {x["term"] for x in market_skills.story_skills(story)} if story else set()
+    news = pick_news(items, today, profile_terms, story_terms)
+    if news is None:
+        return {"news": f"no story from {start:%a %b} {start.day} to {end:%a %b} {end.day} names one of his skills ({len(items)} read); "
+                        "the approved post goes out as it is"}
+    text, problems = await combine(item["text"], news, settings)
+    if text is None:
+        return {"news": f"news version of {item['id']} failed the checks: {'; '.join(problems)}"}
+    entry = dict(item.get("history_entry") or {})
+    entry["news"] = {k: news.get(k) for k in ("title", "url", "source_name", "day", "skills")}
+    _write_pending({"draft": text, "format": item.get("format"), "subject": item.get("subject"), "alt_text": item.get("alt_text"),
+                    "history_entry": entry, "post_day": str(today), "replaces": item["id"], "news": entry["news"],
+                    "compliance": {"issues": []}})
+    save_pending({"date": str(today), "replaces": item["id"], "run": os.getenv("GITHUB_RUN_ID", "")})
+    _set_output("has_draft", "true")
+    return {"news": f"{news['source_name']} ({news['day']}): {news['title']} -> news version of {item['id']} offered for approval"}
+
+
 async def run_draft(user_id: int, settings, token_ok: bool = True, access_token: str = "", raw_sub: str = ""):
     """Daily step: post today's approved post if one is due, then draft a post for the next open post day and offer it for approval.
     One new draft a day for the owner to review, whatever is already queued; it takes the first post day after the queued ones.
@@ -415,6 +468,20 @@ async def run_draft(user_id: int, settings, token_ok: bool = True, access_token:
     from app.utils.timezone import today_phoenix
 
     _set_output("has_draft", "false")
+    if os.getenv("REDRAFT", "").lower() == "true":
+        from app.services.news_combine import load_pending, save_pending
+        from app.utils.timezone import today_phoenix as _tp
+
+        if load_pending().get("date") == str(_tp()):
+            # The owner rejected today's news version: the approved post goes out as it is, and no new post is drafted for it.
+            save_pending(None)
+            write_run_log({"status": "news", "steps": {"news": "news version rejected; the approved post goes out as it is"}})
+            return
+    if os.getenv("NEWS_DRAFT", "").lower() == "true":
+        steps = await run_news_draft(settings)
+        write_run_log({"status": "news", "steps": steps})
+        logger.info("News step: %s", steps)
+        return
     preview = os.getenv("PREVIEW_FORMAT", "").strip()
     if preview == "mine":
         # Fill the story bank only (several projects in one go, light model first); nothing is drafted.
@@ -562,6 +629,19 @@ async def run_approve(access_token: str, raw_sub: str, settings):
         os.makedirs(os.path.join("assets", "approved"), exist_ok=True)
         document_dst = f"assets/approved/{item_id}.pdf"
         shutil.copy(document, document_dst)
+    if meta.get("replaces"):
+        # The news version of an already approved post: it takes that post's place, keeping its image or document.
+        from app.services.approved_queue import replace_text
+        from app.services.news_combine import save_pending
+
+        replace_text(meta["replaces"], text, meta.get("history_entry"), meta.get("news"))
+        save_pending(None)
+        steps = {"approved": f"news version of {meta['replaces']} ({meta.get('subject')})"}
+        steps["publish"] = await publish_due(access_token, raw_sub, settings)
+        failed = steps["publish"].startswith("failed")
+        write_run_log({"status": "failed" if failed else "approved", "steps": steps})
+        sys.exit(1 if failed else 0)
+        return
     add_to_queue({"id": item_id, "format": meta.get("format"), "subject": meta.get("subject"), "text": text, "image": image_dst,
                   "alt_text": meta.get("alt_text"), "post_day": meta.get("post_day"), "history_entry": meta.get("history_entry"),
                   "document": document_dst, "document_title": meta.get("document_title"),

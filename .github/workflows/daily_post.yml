@@ -30,6 +30,10 @@ on:
         description: "Only post today's approved post now (no draft); used at the owner's chosen posting time"
         type: boolean
         default: false
+      news_draft:
+        description: "Only open today's approved post with a news story from its window and offer that version for approval"
+        type: boolean
+        default: false
       reject_comment:
         description: "The comment left when rejecting the last draft"
         type: string
@@ -187,7 +191,10 @@ jobs:
           2040) start=2040-10-07; resume=2040-11-09 ;;
           *) start=""; resume=""; echo "::warning::No festival rest dates for ${today:0:4}; extend the table in daily_post.yml." ;;
         esac
-        if [[ -n "$start" && ! "$today" < "$start" && "$today" < "$resume" ]]; then
+        if [ "${{ inputs.news_draft || false }}" = "true" ]; then
+          echo "enabled=false" >> "$GITHUB_OUTPUT"
+          echo "News run: the TIL note comes with the daily run."
+        elif [[ -n "$start" && ! "$today" < "$start" && "$today" < "$resume" ]]; then
           echo "enabled=false" >> "$GITHUB_OUTPUT"
           echo "TIL rest window ($start to the day before $resume): no note today ($today)."
         else
@@ -265,6 +272,7 @@ jobs:
         REJECT_COMMENT: ${{ inputs.reject_comment }}
         REJECTED_STORY: ${{ inputs.rejected_story }}
         DRAFT_ATTEMPT: ${{ inputs.attempt || '0' }}
+        NEWS_DRAFT: ${{ inputs.news_draft || false }}
         GITHUB_TOKEN: ${{ github.token }}
         WAITING_APPROVALS: ${{ steps.waiting.outputs.count }}
       working-directory: curiosync
@@ -323,6 +331,7 @@ jobs:
         for f in run_log.md data/post_history.json data/stories.json data/stories.json.tried data/stories_meta.json data/feedback.json; do
           [ -e "$f" ] && git add "$f"
         done
+        git add -A data/news_pending.json 2>/dev/null || true
         git commit -m "chore: update daily execution log [skip ci]" || true
         git pull --rebase || true
         git push || true
@@ -420,6 +429,7 @@ jobs:
         git config --local user.email "github-actions[bot]@users.noreply.github.com"
         git config --local user.name "github-actions[bot]"
         git add run_log.md data/post_history.json data/approved_queue.json assets/approved || true
+        git add -A data/news_pending.json 2>/dev/null || true
         git commit -m "Queue an approved post [skip ci]" || true
         for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
 

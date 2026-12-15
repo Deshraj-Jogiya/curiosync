@@ -68,6 +68,25 @@ def unposted(history: list[dict], path: str | None = None) -> list[dict]:
     return [i for i in load_queue(path) if i["id"] not in posted_ids and i["text"].strip() not in posted_texts]
 
 
+def replace_text(item_id: str, text: str, history_entry: dict | None = None, news: dict | None = None,
+                 path: str | None = None) -> bool:
+    """Swap an approved post's text for its approved news version, keeping its media and post day."""
+    queue = load_queue(path)
+    for item in queue:
+        if item["id"] == item_id:
+            item["text"] = text
+            if history_entry:
+                item["history_entry"] = history_entry
+            if news:
+                item["news"] = news
+            break
+    else:
+        return False
+    with open(path or QUEUE_PATH, "w", encoding="utf-8") as f:
+        json.dump(queue, f, indent=2, ensure_ascii=False)
+    return True
+
+
 def add_to_queue(item: dict, path: str | None = None) -> None:
     queue = load_queue(path)
     queue.append(item)

@@ -17,6 +17,11 @@ RSS_FEEDS: dict[str, str] = {
     "Wired": "https://www.wired.com/feed/rss",
     "Engadget": "https://www.engadget.com/rss.xml",
     "BBC Tech": "http://feeds.bbci.co.uk/news/technology/rss.xml",
+    # Data and AI engineering news (2026-12-14): the general feeds above rarely name the skills his posts show. Each was checked live
+    # and holds four to six days of stories, enough for a Monday post's Saturday-to-Monday window.
+    "The New Stack": "https://thenewstack.io/feed/",
+    "InfoQ": "https://feed.infoq.com/",
+    "SiliconANGLE": "https://siliconangle.com/feed/",
 }
 
 SOURCE_CREDIBILITY: dict[str, float] = {
@@ -26,6 +31,9 @@ SOURCE_CREDIBILITY: dict[str, float] = {
     "BBC Tech": 1.0,
     "The Verge": 0.8,
     "Engadget": 0.8,
+    "The New Stack": 0.9,
+    "InfoQ": 0.9,
+    "SiliconANGLE": 0.9,
 }
 
 
@@ -47,22 +55,24 @@ def _is_today(dt: datetime | None, reference: date) -> bool:
     return dt.date() == reference
 
 
-async def fetch_news(settings: Settings) -> list[dict]:
-    """Fetch and parse all RSS feeds, returning today's top 15 items sorted by credibility."""
+async def fetch_news(settings: Settings, since: date | None = None, limit: int | None = 15) -> list[dict]:
+    """Fetch and parse all RSS feeds, returning items published since `since` (default yesterday), sorted by credibility; at most
+    `limit` of them (None for all)."""
     today = today_phoenix()
+    since = since or today - timedelta(days=1)
     all_items: list[dict] = []
 
-    async with httpx.AsyncClient(timeout=20, follow_redirects=True) as client:
+    async with httpx.AsyncClient(timeout=20, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0 (CurioSync news reader)"}) as client:
         for source_name, feed_url in RSS_FEEDS.items():
             try:
                 resp = await client.get(feed_url)
                 resp.raise_for_status()
-                feed = feedparser.parse(resp.text)
+                feed = feedparser.parse(resp.content)
 
                 for entry in feed.entries:
                     published = _parse_published(entry)
                     # Include articles from today and yesterday (to ensure a rich news pool on weekends/off-peak times)
-                    if published is not None and published.date() < today - timedelta(days=1):
+                    if published is not None and published.date() < since:
                         continue
 
                     summary = entry.get("summary", "") or ""
@@ -95,7 +105,7 @@ async def fetch_news(settings: Settings) -> list[dict]:
 
     # Sort by credibility descending, then by published_at descending
     all_items.sort(key=lambda x: x["relevance_score"], reverse=True)
-    top_items = all_items[:15]
+    top_items = all_items[:limit] if limit else all_items
     logger.info("News fetch complete", extra={"total": len(all_items), "returned": len(top_items)})
     return top_items
 
