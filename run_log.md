@@ -303,3 +303,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-15 18:02:15 | **NEWS** | news: preview: The New Stack (2026-12-14): DeepSeek’s cheapest AI model just beat GPT-6.2 Sol and Claude Opus 5.5 on a coding benchmark + chat-2026-12-16-sentence-transformers-multi-task-learnin-1 |
 | 2026-12-15 18:10:46 | **NEWS** | news: preview: InfoQ (2026-12-15): AWS Previews Aurora PostgreSQL Integration with S3 Tables + chat-2026-12-21-automated-daily-data-insights-1 |
 | 2026-12-15 18:20:49 | **NEWS** | news: preview: The New Stack (2026-12-14): Muse Ember 1.1 vs. Claude Haiku 5.5: More accurate at a fifth of the cost + chat-2026-12-16-sentence-transformers-multi-task-learnin-1 |
+| 2026-12-15 18:28:59 | **NEWS** | news: preview: The New Stack (2026-12-14): DeepSeek’s cheapest AI model just beat GPT-6.2 Sol and Claude Opus 5.5 on a coding benchmark + chat-2026-12-16-sentence-transformers-multi-task-learnin-1 |
