@@ -216,3 +216,9 @@ def _no_market_skills(tmp_path, monkeypatch):
     from app.services import market_skills
 
     monkeypatch.setattr(market_skills, "PATH", str(tmp_path / "no_market_skills.json"))
+
+
+@pytest.fixture(autouse=True)
+def _morning_in_arizona(monkeypatch):
+    """Publishing is limited to the Arizona morning; tests run as if it were 9 AM unless they set another hour."""
+    monkeypatch.setattr("github_cron.phoenix_hour", lambda: 9)

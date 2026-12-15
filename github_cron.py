@@ -50,6 +50,18 @@ def write_run_log(result: dict):
 DRAFT_LEAD_DAYS = 20
 
 
+# Posts go out only in the US working morning (owner's 9:30 AM choice, 2026-11-22). GitHub's scheduled runs arrive about 15 hours
+# late (planned 13:17-17:37 UTC, run 04:27-08:56 UTC), and the PC task runs whenever the PC wakes, so 4 of 6 posts from Dec 2 to
+# Dec 14 went out between 5:58 PM and 11:17 PM Arizona, when the audience is asleep. Outside this window nothing is posted.
+PUBLISH_HOURS = (6, 13)
+
+
+def phoenix_hour() -> int:
+    from app.utils.timezone import now_phoenix
+
+    return now_phoenix().hour
+
+
 def draft_too_early(today, post_day) -> bool:
     return (post_day - today).days > DRAFT_LEAD_DAYS
 
@@ -348,6 +360,9 @@ async def publish_due(access_token: str, raw_sub: str, settings) -> str:
     history = load_history()
     if post_format_for(today) is None:
         return f"no post on {today:%A}"
+    hour = phoenix_hour()
+    if not PUBLISH_HOURS[0] <= hour < PUBLISH_HOURS[1]:
+        return f"outside the publishing window ({PUBLISH_HOURS[0]}:00-{PUBLISH_HOURS[1]}:00 Arizona); the post waits for the next post day"
     if any(h.get("date") == str(today) for h in history):
         return "already posted today"
     item = next_approved(history)

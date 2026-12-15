@@ -398,3 +398,14 @@ def test_no_draft_more_than_twenty_days_before_its_post_day():
     assert draft_too_early(date(2026, 12, 8), date(2027, 1, 4))
     assert draft_too_early(date(2026, 12, 14), date(2027, 1, 4))
     assert not draft_too_early(date(2026, 12, 15), date(2027, 1, 4))
+
+
+@pytest.mark.asyncio
+async def test_nothing_is_published_outside_the_arizona_morning(monkeypatch):
+    """4 of 6 posts from Dec 2-14 went out between 5:58 PM and 11:17 PM Arizona; posts now wait for a morning."""
+    import github_cron
+
+    monkeypatch.setattr(github_cron, "phoenix_hour", lambda: 19)
+    _day(monkeypatch, date(2026, 12, 14))
+    out = await github_cron.publish_due("token", "sub", None)
+    assert out.startswith("outside the publishing window")
