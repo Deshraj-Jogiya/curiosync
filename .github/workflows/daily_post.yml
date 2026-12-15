@@ -14,10 +14,10 @@ on:
     # run page with its image; it skips the approved queue and is never offered for publishing.
     inputs:
       preview:
-        description: "Preview a new draft (never posted), or 'mine' to only fill the story bank"
+        description: "Preview a new draft (never posted), 'news' for the next approved post opened with today's news, or 'mine' to only fill the story bank"
         type: choice
         default: none
-        options: [none, project_spotlight, lesson, decision, mine]
+        options: [none, project_spotlight, lesson, decision, mine, news]
       redraft:
         description: "Started automatically after a rejected draft"
         type: boolean
@@ -191,7 +191,7 @@ jobs:
           2040) start=2040-10-07; resume=2040-11-09 ;;
           *) start=""; resume=""; echo "::warning::No festival rest dates for ${today:0:4}; extend the table in daily_post.yml." ;;
         esac
-        if [ "${{ inputs.news_draft || false }}" = "true" ]; then
+        if [ "${{ inputs.news_draft || false }}" = "true" ] || [ "${{ inputs.preview || 'none' }}" = "news" ]; then
           echo "enabled=false" >> "$GITHUB_OUTPUT"
           echo "News run: the TIL note comes with the daily run."
         elif [[ -n "$start" && ! "$today" < "$start" && "$today" < "$resume" ]]; then

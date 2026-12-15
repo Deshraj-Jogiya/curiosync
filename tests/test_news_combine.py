@@ -109,3 +109,31 @@ def test_loose_words_in_news_do_not_count_as_skills():
     assert nc.skills_named("Elastic's SPARK program for partners", data) == []
     assert nc.skills_named("Gemini Spark gets a makeover", data) == ["LLM"]
     assert nc.skills_named("OpenAI ships GPT-6.3; Apache Spark 5 adds a Python API", data) == ["LLM", "Spark", "Python"]
+
+
+@pytest.mark.asyncio
+async def test_a_news_preview_shows_the_version_but_changes_no_queue_or_pending(monkeypatch, tmp_path):
+    import github_cron
+
+    monkeypatch.setattr(nc, "PENDING_PATH", str(tmp_path / "news_pending.json"))
+    monkeypatch.setattr("app.utils.timezone.today_phoenix", lambda: date(2026, 12, 14))
+    monkeypatch.setattr("app.services.post_plan.load_history", lambda: [{"date": "2026-12-14"}])
+    item = {"id": "q2", "text": POST, "post_day": "2026-12-16", "history_entry": {}}
+    monkeypatch.setattr("app.services.approved_queue.next_approved", lambda h: item)
+    monkeypatch.setattr("app.services.approved_queue.image_copy", lambda i: None)
+    monkeypatch.setattr("app.services.market_skills.load", lambda path=None: DATA)
+
+    async def fake_fetch(settings, since=None, limit=None):
+        return [news("Snowflake adds anomaly detection to SQL", "2026-12-14", summary="The feature flags outliers in tables.")]
+
+    async def fake_combine(post, n, settings):
+        return "InfoQ: Snowflake added anomaly detection.\n\n" + post, []
+
+    monkeypatch.setattr("app.services.news_service.fetch_news", fake_fetch)
+    monkeypatch.setattr(nc, "combine", fake_combine)
+    written = []
+    monkeypatch.setattr(github_cron, "_write_pending", lambda result, preview=False: written.append(preview))
+    out = await github_cron.run_news_draft(None, preview=True)
+    assert out["news"].startswith("preview: InfoQ")
+    assert written == [True]
+    assert nc.load_pending() == {}

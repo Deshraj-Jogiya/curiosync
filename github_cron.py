@@ -411,7 +411,7 @@ async def publish_due(access_token: str, raw_sub: str, settings) -> str:
     return f"posted {item['id']}"
 
 
-async def run_news_draft(settings) -> dict:
+async def run_news_draft(settings, preview: bool = False) -> dict:
     """Post-day step (Mon/Wed/Fri morning): open today's approved post with a news story from its window and offer that version for
     approval. Nothing is offered when no story names one of his skills; the approved post then goes out as it is."""
     from app.services import market_skills
@@ -427,12 +427,13 @@ async def run_news_draft(settings) -> dict:
     history = load_history()
     if post_format_for(today) is None:
         return {"news": f"no post on {today:%A}"}
-    if any(h.get("date") == str(today) for h in history):
+    if not preview and any(h.get("date") == str(today) for h in history):
         return {"news": "already posted today"}
+    # A preview (a test) uses the next approved post whatever its day, shows the news version on the run page and changes nothing.
     item = next_approved(history)
     if item is None:
         return {"news": "nothing approved for today"}
-    if item.get("news"):
+    if item.get("news") and not preview:
         return {"news": f"{item['id']} already opens with news"}
     start, end = news_window(today)
     items = await fetch_news(settings, since=start, limit=None)
@@ -450,6 +451,14 @@ async def run_news_draft(settings) -> dict:
         return {"news": f"news version of {item['id']} failed the checks: {'; '.join(problems)}"}
     entry = dict(item.get("history_entry") or {})
     entry["news"] = {k: news.get(k) for k in ("title", "url", "source_name", "day", "skills")}
+    if preview:
+        from app.services.approved_queue import image_copy
+
+        _write_pending({"draft": text, "format": item.get("format"), "subject": item.get("subject"), "image_path": image_copy(item),
+                        "history_entry": entry, "post_day": item.get("post_day"), "news": entry["news"],
+                        "compliance": {"issues": []}}, preview=True)
+        _set_output("has_preview", "true")
+        return {"news": f"preview: {news['source_name']} ({news['day']}): {news['title']} + {item['id']}"}
     _write_pending({"draft": text, "format": item.get("format"), "subject": item.get("subject"), "alt_text": item.get("alt_text"),
                     "history_entry": entry, "post_day": str(today), "replaces": item["id"], "news": entry["news"],
                     "compliance": {"issues": []}})
@@ -477,8 +486,8 @@ async def run_draft(user_id: int, settings, token_ok: bool = True, access_token:
             save_pending(None)
             write_run_log({"status": "news", "steps": {"news": "news version rejected; the approved post goes out as it is"}})
             return
-    if os.getenv("NEWS_DRAFT", "").lower() == "true":
-        steps = await run_news_draft(settings)
+    if os.getenv("NEWS_DRAFT", "").lower() == "true" or os.getenv("PREVIEW_FORMAT", "").strip() == "news":
+        steps = await run_news_draft(settings, preview=os.getenv("PREVIEW_FORMAT", "").strip() == "news")
         write_run_log({"status": "news", "steps": steps})
         logger.info("News step: %s", steps)
         return
