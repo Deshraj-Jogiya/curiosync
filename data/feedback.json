@@ -655,5 +655,14 @@
       "unsupported by the facts: Claiming that the author had to prove time savings before replacing manual steps (the test counted work from the pipeline's own steps over 30 weeks to estimate replaced manual time).",
       "unsupported by the facts: Linking storing shifts in SQLite to keeping the estimate costed from fixed per-step rules (SQLite was used to centralize and track land-use shifts; per-step minute rules were used for the benchmarking calculation)."
     ]
+  },
+  {
+    "date": "2026-12-15",
+    "story_id": "tax-anomaly-audit-compliance-engine-2",
+    "comment": "",
+    "rules": [
+      "repetition: 'order' is used 7 times; use it at most 6 times, then rephrase or name the specific thing; use 'it' only where the sentence just before names that thing",
+      "uses we/our/us on a solo project; write 'I'"
+    ]
   }
 ]
