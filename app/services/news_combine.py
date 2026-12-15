@@ -120,12 +120,13 @@ def rank_news(items: list[dict], day: date, profile_terms: set[str] | None = Non
 MAX_CANDIDATES = 12
 # A shared skill name is not a reason to connect a story to the post: the first test tied a Claude widgets launch to a LoRA fine-tuning
 # experiment because both mention LLMs (2026-12-15). The model picks the story the project genuinely answers, or none.
-SELECT_PROMPT = """Below is a LinkedIn post about the owner's own project and a numbered list of today's tech news stories.
-Pick the ONE story whose underlying engineering problem this project directly speaks to, so that a post could honestly say "this
-news raises question X, and my project tested X". Same topic area is required (for example, a story about model fine-tuning or
-evaluation for a fine-tuning project; a data pipeline outage for a pipeline project). Sharing a broad word like LLM, AI or Python is
-NOT enough; a product launch, a lawsuit, a deal or a funding round almost never qualifies. Prefer a story from {day} when two fit
-equally well. If none fits, answer 0.
+SELECT_PROMPT = """Below is a LinkedIn post about the owner's own project and a numbered list of recent tech news stories.
+Pick the ONE story a reader would see as connected to this project without a stretch: the news raises a technical question (how
+to measure, build, scale, test, store, monitor or trust something) and the project worked on that same kind of question.
+Good fits: a benchmark of small or cheaper models for a project that measured what fine-tuning changed; a new table format, storage
+or database feature for a data pipeline project; a story about AI answers going wrong for a project about checking results.
+Not a fit: only sharing a broad word such as AI, LLM or Python; a consumer app launch, a lawsuit, a deal or a funding round with no
+technical question in it. Prefer a story from {day} when two fit equally well. If none fits, answer 0.
 
 Answer with only the number.
 
