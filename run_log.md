@@ -307,3 +307,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-16 06:38:47 | **SKIPPED** | publish: no post on Tuesday, draft: a draft is already waiting for approval |
 | 2026-12-16 18:43:40 | **POSTED** | publish: posted chat-2026-12-16-sentence-transformers-multi-task-learnin-1 |
 | 2026-12-16 18:51:59 | **NEWS** | news: already posted today |
+| 2026-12-16 19:05:22 | **SKIPPED** | publish: already posted today |
