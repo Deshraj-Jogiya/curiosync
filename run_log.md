@@ -306,3 +306,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-15 18:28:59 | **NEWS** | news: preview: The New Stack (2026-12-14): DeepSeek’s cheapest AI model just beat GPT-6.2 Sol and Claude Opus 5.5 on a coding benchmark + chat-2026-12-16-sentence-transformers-multi-task-learnin-1 |
 | 2026-12-16 06:38:47 | **SKIPPED** | publish: no post on Tuesday, draft: a draft is already waiting for approval |
 | 2026-12-16 18:43:40 | **POSTED** | publish: posted chat-2026-12-16-sentence-transformers-multi-task-learnin-1 |
+| 2026-12-16 18:51:59 | **NEWS** | news: already posted today |
