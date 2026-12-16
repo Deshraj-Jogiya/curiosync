@@ -676,5 +676,36 @@
       "hook": "measured_result",
       "slot": "afternoon"
     }
+  },
+  {
+    "date": "2026-12-16",
+    "format": "lesson",
+    "subject": "Sentence Transformers",
+    "hook_type": "measured_result",
+    "opener_words": [
+      "fine",
+      "tuning",
+      "does",
+      "not",
+      "change",
+      "everything",
+      "a",
+      "model",
+      "says",
+      "my"
+    ],
+    "text": "Fine-tuning does not change everything a model says. My LoRA adapter changed 1 of 5 held-out answers and left 4 of 5 identical.\n\nThis is a personal portfolio project where I built a sentence transformer myself on Small BERT, because using ready-made embedding models left me not knowing what happens inside them. Then I wanted to know what fine-tuning really changes, so I trained a LoRA adapter on Qwen2.5-0.5B-Instruct on a free Colab T4 GPU.\n\nIt was small: rank 16, on the attention projections only, trained on 540 examples from Databricks Dolly-15k with 60 held out. Training loss fell from 1.779 to 1.650 over three epochs, which says it learned something, but not what.\n\nNext I asked the base version and the tuned one the same held-out instructions with greedy decoding, so any difference would come from the fine-tuning alone. The one answer that changed was open-ended: fun things to do in New York City. The short factual prompts came back exactly as before.\n\nSo I report it as it is: a small adapter on 540 examples changes how it answers open questions, not what it knows. A test now checks that at least one prompt changes, so a broken run is caught.\n\nWhen you fine-tune a small model, how do you check what actually changed beyond the training loss?\n\n#MachineLearning #LLM",
+    "story_id": "sentence-transformers-multi-task-learnin-1",
+    "approved_id": "chat-2026-12-16-sentence-transformers-multi-task-learnin-1",
+    "post_id": "urn:li:share:7539037543623802880",
+    "posted_at": "2026-12-16T18:43:39+00:00",
+    "media": "image",
+    "trigger": "publish_now",
+    "factors": {
+      "media": "image",
+      "angle": "lesson",
+      "hook": "measured_result",
+      "slot": "morning"
+    }
   }
 ]
