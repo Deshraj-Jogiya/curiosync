@@ -309,3 +309,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-16 18:51:59 | **NEWS** | news: already posted today |
 | 2026-12-16 19:05:22 | **SKIPPED** | publish: already posted today |
 | 2026-12-17 18:29:43 | **FAILED** | linkedin_token: expired or revoked; renew LINKEDIN_ACCESS_TOKEN |
+| 2026-12-17 19:21:32 | **FAILED** | linkedin_token: expired or revoked; renew LINKEDIN_ACCESS_TOKEN |
