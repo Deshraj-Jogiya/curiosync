@@ -311,3 +311,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-17 18:29:43 | **FAILED** | linkedin_token: expired or revoked; renew LINKEDIN_ACCESS_TOKEN |
 | 2026-12-17 19:21:32 | **FAILED** | linkedin_token: expired or revoked; renew LINKEDIN_ACCESS_TOKEN |
 | 2026-12-17 20:33:13 | **FAILED** | linkedin_token: expired or revoked; renew LINKEDIN_ACCESS_TOKEN |
+| 2026-12-17 21:28:15 | **FAILED** | linkedin_token: expired or revoked; renew LINKEDIN_ACCESS_TOKEN |
