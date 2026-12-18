@@ -664,5 +664,15 @@
       "repetition: 'order' is used 7 times; use it at most 6 times, then rephrase or name the specific thing; use 'it' only where the sentence just before names that thing",
       "uses we/our/us on a solo project; write 'I'"
     ]
+  },
+  {
+    "date": "2026-12-17",
+    "story_id": "tax-anomaly-audit-compliance-engine-2",
+    "comment": "",
+    "rules": [
+      "repetition: \"When I came to the US as a student, I had to file ...\" uses 'came' twice in one sentence",
+      "repetition: \"Reading items in plain ledger order required inspe...\" uses 'item' twice in one sentence",
+      "uses we/our/us on a solo project; write 'I'"
+    ]
   }
 ]
