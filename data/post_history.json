@@ -707,5 +707,36 @@
       "hook": "measured_result",
       "slot": "morning"
     }
+  },
+  {
+    "date": "2026-12-18",
+    "format": "decision",
+    "subject": "FinTech Credit Risk & Fraud Command Center",
+    "hook_type": "measured_result",
+    "opener_words": [
+      "a",
+      "risk",
+      "score",
+      "that",
+      "arrives",
+      "after",
+      "the",
+      "applicant",
+      "clicks",
+      "submit"
+    ],
+    "text": "A risk score that arrives after the applicant clicks submit protects no one. My Python scoring API answers in 67 ms at the median.\n\nThe FinTech Credit Risk & Fraud Command Center is personal for me. My father took a big loss in the market when a scam that had been going on was exposed; he was collateral damage, along with many other ordinary people. Catching risk only helps if the check runs while the decision is still open.\n\nSo the question I tested was whether the FastAPI endpoint is fast enough to sit inside an application flow. I called POST /api/predict 200 times on a laptop. With the machine learning model loaded once at startup and cached, the median was 67 ms and the 95th percentile was 85 ms.\n\nThe other option was loading the model on every request. I chose to load it once at startup and keep it in memory, so each call only pays for the scoring itself.\n\nA fast number on one day is not a promise, though. The build limit is 100 ms for the median, and a test fails CI on GitHub Actions if latency reaches it, so a slower change cannot slip in unnoticed.\n\nWhere do you set the latency limit for a model inside a live flow, and who decides it?\n\n#Python #MachineLearning",
+    "story_id": "fintech-credit-risk-fraud-command-center-3",
+    "approved_id": "chat-2026-12-18-fintech-credit-risk-fraud-command-center-3",
+    "post_id": "urn:li:ugcPost:7539754280325382144",
+    "posted_at": "2026-12-18T18:11:42+00:00",
+    "media": "document",
+    "trigger": "schedule",
+    "factors": {
+      "media": "document",
+      "angle": "decision",
+      "hook": "measured_result",
+      "slot": "morning"
+    }
   }
 ]
