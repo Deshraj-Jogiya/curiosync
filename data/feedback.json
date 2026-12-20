@@ -683,5 +683,15 @@
       "repetition: \"When I came to the US as a student, I had to file ...\" uses 'came' twice in one sentence",
       "uses we/our/us on a solo project; write 'I'"
     ]
+  },
+  {
+    "date": "2026-12-20",
+    "story_id": "multi-state-land-use-emissions-analysis-6",
+    "comment": "",
+    "rules": [
+      "unsupported by the facts: Claiming that automated processing was required to centralize state inventories in a SQLite database (FACTS do not state this cause-and-effect relationship).",
+      "unsupported by the facts: Claiming that a user can run the weekly data preparation pipeline (FACTS do not mention any users or end-users).",
+      "reading flow: Paragraph 1 states a decision to run data preparation as a Python ETL script without context, causing Paragraph 2 to abruptly restart by introducing the project name and background."
+    ]
   }
 ]
