@@ -738,5 +738,36 @@
       "hook": "measured_result",
       "slot": "morning"
     }
+  },
+  {
+    "date": "2026-12-21",
+    "format": "project_spotlight",
+    "subject": "Automated Daily Data Insights",
+    "hook_type": "measured_result",
+    "opener_words": [
+      "a",
+      "free",
+      "github",
+      "actions",
+      "schedule",
+      "is",
+      "only",
+      "useful",
+      "if",
+      "it"
+    ],
+    "text": "A free GitHub Actions schedule is only useful if it keeps running. My Python pipeline has run 124 times since June, and all 124 succeeded.\n\nAutomated Daily Data Insights is a personal portfolio project that runs by itself every trading day: it pulls market prices, flags unusual days with a 20-day rolling z-score in pandas, and commits a chart and a report. Most pipelines I had built ran once on my laptop, so I wanted one that runs on real data with no server to pay for, and to see whether a free schedule is reliable enough for that.\n\nHosted runners fail in ordinary ways: a network blip, a rate limit, a day with no new close. So the script fetches 60 days of prices with up to three retries, skips a day that brings nothing new, and drops any row with a missing value before it reaches the report. Each of those has its own test.\n\nThe record from 2026-06-19 to 2026-10-20 is the answer. Every scheduled run finished, and none produced a wrong report.\n\nSo it stays on the Actions schedule with no server, and a fresh report lands in the repository each trading day without me touching it.\n\nIf you run a daily pipeline on a free scheduler, what do you put in place to catch the day it silently does not run?\n\n#Python #GitHubActions",
+    "story_id": "automated-daily-data-insights-1",
+    "approved_id": "chat-2026-12-21-automated-daily-data-insights-1",
+    "post_id": "urn:li:ugcPost:7540818642381287426",
+    "posted_at": "2026-12-21T16:41:06+00:00",
+    "media": "document",
+    "trigger": "publish_now",
+    "factors": {
+      "media": "document",
+      "angle": "project_spotlight",
+      "hook": "measured_result",
+      "slot": "morning"
+    }
   }
 ]
