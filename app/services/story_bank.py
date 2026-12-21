@@ -200,6 +200,25 @@ def group_table(story: dict) -> dict | None:
     return None
 
 
+SHARE_LABEL_RE = re.compile(r"\b(reduction|share|rate|accuracy|proportion|percentage|precision|recall|coverage)\b", re.I)
+
+
+def percent_shares(results: list) -> list:
+    """Write a share given as a bare ratio as a percentage.
+
+    A value such as 0.3793 reads as a count rather than a share once it is in a sentence, and the post that quoted it said the
+    work "reduced the forms to practise by 0.3793". Only labels that name a share are converted, so a p-value, a correlation or
+    a loss keeps the number its own document states.
+    """
+    out = []
+    for r in results or []:
+        value = str(r.get("value", "")).strip()
+        if re.fullmatch(r"0\.\d+", value) and SHARE_LABEL_RE.search(str(r.get("label", ""))):
+            r = {**r, "value": f"{float(value) * 100:.1f}".rstrip("0").rstrip(".") + "%"}
+        out.append(r)
+    return out
+
+
 def enrich(story: dict) -> dict:
     """Facts a story's own write-up states that mining dropped: the group-by-group table and whether the data was simulated."""
     out = dict(story)
@@ -848,7 +867,7 @@ async def mine_subject(item: dict, settings, n: int = MAX_STORIES_PER_PROJECT) -
         slug = re.sub(r"[^a-z0-9]+", "-", item["title"].lower()).strip("-")[:40]
         skills = [k for k in s.get("skills") or [] if isinstance(k, str) and k.strip() and k.lower() in docs.lower()][:6]
         story = {"id": f"{slug}-{len(stories) + 1}", "subject": item["title"], **{key: s[key] for key in
-                 ("question", "test", "results", "decision", "chart_title")}, "detail": s.get("detail") or "",
+                 ("question", "test", "results", "decision", "chart_title")}, "results": percent_shares(s["results"]), "detail": s.get("detail") or "",
                  "skills": skills, "sources": sources, "simulated": bool(item.get("simulated"))}
         series_problems = verify_series(s.get("series"), docs) if s.get("series") else ["none"]
         if not series_problems:
