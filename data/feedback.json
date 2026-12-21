@@ -693,5 +693,10 @@
       "unsupported by the facts: Claiming that a user can run the weekly data preparation pipeline (FACTS do not mention any users or end-users).",
       "reading flow: Paragraph 1 states a decision to run data preparation as a Python ETL script without context, causing Paragraph 2 to abruptly restart by introducing the project name and background."
     ]
+  },
+  {
+    "date": "2026-12-21",
+    "story_id": "extending-stem-across-asl-2",
+    "comment": "Rejected: wording problems (16% of users, bare 0.3793 ratio, untested learning claim). Redraft for Jan 4."
   }
 ]
