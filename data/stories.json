@@ -4678,5 +4678,333 @@
         }
       ]
     }
+  },
+  {
+    "id": "solid-object-detection-identification-1",
+    "subject": "Solid Object Detection & Identification",
+    "question": "How accurate is the CNN classifier?",
+    "test": "Classified 2,000 held‑out images with the trained PyTorch CNN",
+    "results": [
+      {
+        "label": "Overall accuracy",
+        "value": "99.20%"
+      },
+      {
+        "label": "Mean IoU",
+        "value": "0.9031"
+      },
+      {
+        "label": "Pentagon F1",
+        "value": "0.9811"
+      }
+    ],
+    "decision": "The CNN clears the target; pentagons and hexagons, the two shapes closest in outline, have the lowest F1.",
+    "chart_title": "CNN accuracy 99.20% vs target 98.97%",
+    "detail": "The CNN reaches 99.20% accuracy on the held‑out set, exceeding the 98.97% target.",
+    "skills": [
+      "PyTorch",
+      "OpenCV",
+      "NumPy"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Solid-Object-Detection-and-Identification-using-Image-Processing/blob/HEAD/docs/FINDINGS.md",
+      "https://github.com/Deshraj-Jogiya/Solid-Object-Detection-and-Identification-using-Image-Processing/blob/HEAD/README.md"
+    ],
+    "simulated": false,
+    "groups": {
+      "group": "Class",
+      "columns": [
+        "Precision",
+        "Recall",
+        "F1"
+      ],
+      "rows": [
+        {
+          "name": "Circle",
+          "values": {
+            "Precision": "1.0000",
+            "Recall": "0.9930",
+            "F1": "0.9965"
+          }
+        },
+        {
+          "name": "Square",
+          "values": {
+            "Precision": "0.9873",
+            "Recall": "1.0000",
+            "F1": "0.9936"
+          }
+        },
+        {
+          "name": "Triangle",
+          "values": {
+            "Precision": "1.0000",
+            "Recall": "1.0000",
+            "F1": "1.0000"
+          }
+        },
+        {
+          "name": "Rectangle",
+          "values": {
+            "Precision": "1.0000",
+            "Recall": "0.9860",
+            "F1": "0.9930"
+          }
+        },
+        {
+          "name": "Pentagon",
+          "values": {
+            "Precision": "0.9794",
+            "Recall": "0.9828",
+            "F1": "0.9811"
+          }
+        },
+        {
+          "name": "Hexagon",
+          "values": {
+            "Precision": "0.9779",
+            "Recall": "0.9815",
+            "F1": "0.9797"
+          }
+        },
+        {
+          "name": "Star",
+          "values": {
+            "Precision": "1.0000",
+            "Recall": "1.0000",
+            "F1": "1.0000"
+          }
+        }
+      ]
+    },
+    "media_checked": "2026-12-22"
+  },
+  {
+    "id": "solid-object-detection-identification-2",
+    "subject": "Solid Object Detection & Identification",
+    "question": "Which preprocessing locates the shape better: a thresholded mask or Canny edges?",
+    "test": "Compared box IoU of largest contour from thresholded mask vs Gaussian blur + Canny edges on every held‑out image",
+    "results": [
+      {
+        "label": "Mean box IoU (mask)",
+        "value": "0.8185"
+      },
+      {
+        "label": "Mean box IoU (Canny)",
+        "value": "0.9318"
+      },
+      {
+        "label": "Images with IoU ≥0.9 (mask)",
+        "value": "15.6%"
+      },
+      {
+        "label": "Images with IoU ≥0.9 (Canny)",
+        "value": "89.8%"
+      }
+    ],
+    "decision": "Canny edges locate each shape before the CNN classifies its crop.",
+    "chart_title": "Canny IoU 0.9318 vs Mask IoU 0.8185",
+    "detail": "Canny-located crops yield 65.65% CNN accuracy versus 99.20% on full images, indicating the crop step is the next improvement target.",
+    "skills": [
+      "OpenCV",
+      "NumPy"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Solid-Object-Detection-and-Identification-using-Image-Processing/blob/HEAD/docs/FINDINGS.md",
+      "https://github.com/Deshraj-Jogiya/Solid-Object-Detection-and-Identification-using-Image-Processing/blob/HEAD/README.md"
+    ],
+    "simulated": false,
+    "groups": {
+      "group": "Method",
+      "columns": [
+        "Mean box IoU",
+        "Images with IoU of 0.9 or more"
+      ],
+      "rows": [
+        {
+          "name": "Thresholded mask",
+          "values": {
+            "Mean box IoU": "0.8185",
+            "Images with IoU of 0.9 or more": "15.6%"
+          }
+        },
+        {
+          "name": "Gaussian blur + Canny edges",
+          "values": {
+            "Mean box IoU": "0.9318",
+            "Images with IoU of 0.9 or more": "89.8%"
+          }
+        }
+      ]
+    },
+    "media_checked": "2026-12-22"
+  },
+  {
+    "id": "solid-object-detection-identification-3",
+    "subject": "Solid Object Detection & Identification",
+    "question": "What does it do with a shape it was never trained on?",
+    "test": "Ran the CNN on 1,200 images of six unseen shapes and compared confidence and a rule that trusts only when CNN ≥90% and geometry agrees",
+    "results": [
+      {
+        "label": "CNN ≥90% on held‑out",
+        "value": "96.3%"
+      },
+      {
+        "label": "CNN ≥90% on unseen shapes",
+        "value": "72.8%"
+      },
+      {
+        "label": "Trusted by rule on held‑out",
+        "value": "64.3%"
+      },
+      {
+        "label": "Trusted by rule on unseen shapes",
+        "value": "22.0%"
+      }
+    ],
+    "decision": "High confidence does not mean the shape is one the model knows; the geometry cross‑check cuts that to about one in five, at the cost of trusting only 64.3% of the known shapes.",
+    "chart_title": "Rule trust 64.3% on known vs 22.0% on unseen shapes",
+    "detail": "On unseen shapes, the rule trusts only 22.0% compared to 64.3% on known shapes.",
+    "skills": [
+      "OpenCV",
+      "ONNX Runtime"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Solid-Object-Detection-and-Identification-using-Image-Processing/blob/HEAD/docs/FINDINGS.md",
+      "https://github.com/Deshraj-Jogiya/Solid-Object-Detection-and-Identification-using-Image-Processing/blob/HEAD/README.md"
+    ],
+    "simulated": false,
+    "groups": {
+      "group": "Images",
+      "columns": [
+        "CNN at least 90% sure",
+        "Trusted by the rule"
+      ],
+      "rows": [
+        {
+          "name": "Held-out (known shapes)",
+          "values": {
+            "CNN at least 90% sure": "96.3%",
+            "Trusted by the rule": "64.3% (all of them correct)"
+          }
+        },
+        {
+          "name": "Unseen shapes, all six",
+          "values": {
+            "CNN at least 90% sure": "72.8%",
+            "Trusted by the rule": "22.0%"
+          }
+        }
+      ]
+    },
+    "media_checked": "2026-12-22"
+  },
+  {
+    "id": "job-search-crm-ai-application-tailoring--1x",
+    "subject": "Job Search CRM & AI Application Tailoring Center",
+    "question": "How much H-1B history does exact-name matching miss?",
+    "test": "Sponsor loader name matching against USCIS H-1B Employer Data Hub FY2024-2026",
+    "results": [
+      {
+        "label": "Exact-name matched employers",
+        "value": "798"
+      },
+      {
+        "label": "Exact-name matched approvals",
+        "value": "142,293"
+      },
+      {
+        "label": "Exact-name matched approvals beyond exact name",
+        "value": "0"
+      },
+      {
+        "label": "Legal entities only matched employers",
+        "value": "68"
+      },
+      {
+        "label": "Legal entities only matched approvals",
+        "value": "36,931"
+      },
+      {
+        "label": "Legal entities only approvals beyond exact name",
+        "value": "36,931"
+      }
+    ],
+    "decision": "The loader keeps every step; looser steps accept a match only when exactly one employer fits, avoiding ambiguous matches.",
+    "chart_title": "Exact-name matching misses 44.77% of H-1B approvals",
+    "detail": "Exact-name matching alone would have missed 117,027 of the 261,397 approvals (44.77%).",
+    "skills": [
+      "name matching",
+      "SQL"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Job-Search-CRM-Automation/blob/HEAD/docs/FINDINGS.md",
+      "https://github.com/Deshraj-Jogiya/Job-Search-CRM-Automation/blob/HEAD/README.md",
+      "https://github.com/Deshraj-Jogiya/Job-Search-CRM-Automation/blob/HEAD/ADAPTATION.md",
+      "https://github.com/Deshraj-Jogiya/Job-Search-CRM-Automation/blob/HEAD/ARCHITECTURE.md",
+      "https://github.com/Deshraj-Jogiya/Job-Search-CRM-Automation/blob/HEAD/FUTURE.md",
+      "https://github.com/Deshraj-Jogiya/Job-Search-CRM-Automation/blob/HEAD/SETUP.md",
+      "https://github.com/Deshraj-Jogiya/Job-Search-CRM-Automation/blob/HEAD/WEIGHTING.md"
+    ],
+    "simulated": false,
+    "groups": {
+      "group": "Matching step",
+      "columns": [
+        "Employers",
+        "H-1B approvals",
+        "Approvals beyond the exact name"
+      ],
+      "rows": [
+        {
+          "name": "Exact name",
+          "values": {
+            "Employers": "798",
+            "H-1B approvals": "142,293",
+            "Approvals beyond the exact name": "0"
+          }
+        },
+        {
+          "name": "Exact name plus legal entities",
+          "values": {
+            "Employers": "27",
+            "H-1B approvals": "18,522",
+            "Approvals beyond the exact name": "16,849"
+          }
+        },
+        {
+          "name": "Legal entities only",
+          "values": {
+            "Employers": "68",
+            "H-1B approvals": "36,931",
+            "Approvals beyond the exact name": "36,931"
+          }
+        },
+        {
+          "name": "Hand-checked alias",
+          "values": {
+            "Employers": "30",
+            "H-1B approvals": "62,250",
+            "Approvals beyond the exact name": "61,846"
+          }
+        },
+        {
+          "name": "Spaces ignored",
+          "values": {
+            "Employers": "14",
+            "H-1B approvals": "453",
+            "Approvals beyond the exact name": "453"
+          }
+        },
+        {
+          "name": "Doing business as",
+          "values": {
+            "Employers": "51",
+            "H-1B approvals": "948",
+            "Approvals beyond the exact name": "948"
+          }
+        }
+      ]
+    },
+    "media_checked": "2026-12-22"
   }
 ]
