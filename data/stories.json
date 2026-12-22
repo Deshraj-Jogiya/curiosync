@@ -569,7 +569,7 @@
       }
     ],
     "decision": "Review starts with the rule hits, then goes down the risk score (review_effort in models/audit_detection.py), and the comparison is recomputed on every run.",
-    "chart_title": "Entries Opened to Reach 90 Percent Anomaly Detection",
+    "chart_title": "90% of anomalies found after 43 entries instead of 1,108",
     "detail": "Working down the priority order allows an auditor to find 90% of anomalies after opening 43 entries instead of 1,108.",
     "skills": [
       "Python",
@@ -585,7 +585,7 @@
     "simulated": true,
     "series": {
       "type": "before_after",
-      "title": "Review Effort Comparison",
+      "title": "90% of anomalies found after 43 entries instead of 1,108",
       "points": [
         {
           "label": "Entries opened",
@@ -2071,7 +2071,7 @@
       }
     ],
     "decision": "The weekly preparation runs as the pipeline; the estimate is costed from fixed per‑step minutes.",
-    "chart_title": "Where the weekly manual preparation time goes",
+    "chart_title": "Daily files take 350 minutes of each week's manual prep",
     "detail": "Over 30 weeks of data, the pipeline does the work in about a second.",
     "skills": [
       "Python benchmarking",
