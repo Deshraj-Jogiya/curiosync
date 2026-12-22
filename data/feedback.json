@@ -698,5 +698,10 @@
     "date": "2026-12-21",
     "story_id": "extending-stem-across-asl-2",
     "comment": "Rejected: wording problems (16% of users, bare 0.3793 ratio, untested learning claim). Redraft for Jan 4."
+  },
+  {
+    "date": "2026-12-21",
+    "story_id": "extending-stem-across-asl-2",
+    "comment": "Too redundant and hard on readers: it throws technical terms out without explaining the idea. Explain the concept in plain words first, what the reader or learner gains, and use a technical term only with what it means. Say each thing once. Keep every qualifier from the notes (16% of ASL users, not of users). The image must show the post's own finding so a reader understands it at a glance; a label like 'Email shape 4' means nothing to a reader."
   }
 ]
