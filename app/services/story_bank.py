@@ -200,7 +200,8 @@ def group_table(story: dict) -> dict | None:
     return None
 
 
-SHARE_LABEL_RE = re.compile(r"\b(reduction|share|rate|accuracy|proportion|percentage|precision|recall|coverage)\b", re.I)
+SHARE_LABEL_RE = re.compile(r"\b(reduction|share|rate|accuracy|proportion|percentage|precision|recall|coverage|saved|saving|savings)\b",
+                            re.I)
 
 
 def percent_shares(results: list) -> list:

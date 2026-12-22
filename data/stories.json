@@ -3038,7 +3038,7 @@
       },
       {
         "label": "Time saved",
-        "value": "0.5954"
+        "value": "59.5%"
       }
     ],
     "decision": "`make_report.py` refreshes the whole report in one process; `tests/test_make_report.py` asserts the extracts are the same as the separate scripts produce.",
