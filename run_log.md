@@ -323,3 +323,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-21 16:41:07 | **POSTED** | publish: posted chat-2026-12-21-automated-daily-data-insights-1 |
 | 2026-12-21 17:07:01 | **SKIPPED** | publish: already posted today, draft: a draft is already waiting for approval |
 | 2026-12-21 21:43:44 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day, draft: a draft is already waiting for approval |
+| 2026-12-22 03:54:03 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
