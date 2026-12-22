@@ -220,6 +220,11 @@ def has_own_media(story: dict, item: dict) -> bool:
     (owner, 2026-11-20 and 2026-11-21: the media kept "just repeating the numbers from text")."""
     import os as _os
 
+    from app.services.story_bank import chart_problems
+
+    if chart_problems(story):
+        # A chart that does not state its finding, or names its rows in internal terms, is not the post's media (owner, 2026-12-22).
+        return False
     for draw in (lambda: render_curves(story, item), lambda: render_series(story, item),
                  lambda: render_group_chart(story, item), lambda: render_stage_flow(story, item)):
         try:

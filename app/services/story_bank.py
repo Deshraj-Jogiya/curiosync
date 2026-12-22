@@ -685,7 +685,9 @@ Rules:
   latency of A and of B), so they can be compared on one chart.
 - "decision" says what was chosen or changed because of the results, only as the documents state it. If the documents state no
   decision, give the plain conclusion they draw.
-- "chart_title" is at most 10 words and names what the results measure.
+- "chart_title" is at most 10 words and states the finding in plain words with its number from DOCUMENTS, the way a reader
+  would say it ("29 signs need only 18 hand shapes", "Spark finished in 0.9 s, MapReduce in 7.5 s"), never a bare topic
+  such as "Latency comparison". A series "title" follows the same rule.
 - If the work used simulated or synthetic data, say so in "test".
 - "skills" lists the tools, languages and techniques this one test used, each written exactly as DOCUMENTS write it (for example
   "XGBoost", "MLflow", "Isolation Forest", "dbt", "partition pruning"). At most 6.
@@ -708,6 +710,42 @@ DOCUMENTS:
 """
 
 
+MAX_CHART_TITLE_WORDS = 10
+# A group named after one of its members plus a generic noun ("Email shape", "Cluster 3") tells a reader nothing; the 2026-12-22
+# ASL chart listed "Email shape 4, Letter shape 3" and the owner could not tell what it showed.
+# "Control group" and "Blood type" are real labels, so only a member-plus-"shape"/"cluster" name or a generic noun with a bare
+# code ("Cluster 3", "Group B") counts as internal.
+_INTERNAL_GROUP_NAME = re.compile(r"^(?:\S+\s+(?:shape|cluster|bucket)|(?:group|cluster|bucket|segment|class|category|type)\s+[A-Za-z0-9]{1,3})$",
+                                  re.I)
+
+
+def shown_chart_title(story: dict) -> str:
+    """The heading the chart actually draws: the series title when the story has one, otherwise its chart title."""
+    return str((story.get("series") or {}).get("title") or story.get("chart_title") or "").strip()
+
+
+def chart_problems(story: dict) -> list[str]:
+    """Why a story's chart would not explain itself to a reader, or [] when it does.
+
+    The owner, 2026-12-22: the media kept "showing something unrelated or not properly understandable". A chart titled with a bare
+    topic ("Signs that share each hand shape") makes the reader work out the finding alone, so the title has to state the finding
+    with a number the story itself holds, and group rows have to be named in words a reader knows.
+    """
+    problems = []
+    title = shown_chart_title(story)
+    facts = story_text(story) + " " + json.dumps(story.get("series") or {}) + " " + str(story.get("detail", ""))
+    in_title = numbers_in(title)
+    if not in_title or not (in_title - set(unsupported_numbers(title, facts))):
+        problems.append(f"chart title states no finding with its number: '{title}'")
+    if len(title.split()) > MAX_CHART_TITLE_WORDS:
+        problems.append(f"chart title is {len(title.split())} words, at most {MAX_CHART_TITLE_WORDS}")
+    rows = (story.get("groups") or {}).get("rows") or []
+    internal = [r.get("name", "") for r in rows if _INTERNAL_GROUP_NAME.match(str(r.get("name", "")).strip())]
+    if internal:
+        problems.append(f"chart rows use internal names a reader cannot follow: {internal[:3]}")
+    return problems
+
+
 def verify_story(story: dict, docs: str) -> list[str]:
     problems = []
     for key in ("question", "test", "decision", "chart_title"):
@@ -725,6 +763,7 @@ def verify_story(story: dict, docs: str) -> list[str]:
     bad = unsupported_numbers(text, docs)
     if bad:
         problems.append(f"numbers not in the documents: {bad}")
+    problems += chart_problems(story)
     return problems
 
 

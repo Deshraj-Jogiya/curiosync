@@ -16,7 +16,7 @@ design reached 92.5% at 0.9 s per answer. We shipped the reranker version."""
 STORY = {"id": "a-1", "subject": "Project A", "question": "Can it answer without an LLM?", "test": "40 held-out questions",
          "results": [{"label": "Keywords only", "value": "63%"}, {"label": "With reranker", "value": "83%"},
                      {"label": "Final design", "value": "92.5%"}],
-         "decision": "Shipped the reranker version", "chart_title": "Held-out questions answered right", "detail": ""}
+         "decision": "Shipped the reranker version", "chart_title": "Final design answers 92.5% of held-out questions", "detail": ""}
 
 ITEMS = [{"kind": "project", "title": "Project A", "org": "", "dates": "2026", "facts": ["x"], "github_url": "https://github.com/o/a"},
          {"kind": "project", "title": "Project B", "org": "", "dates": "2025", "facts": ["y"], "github_url": "https://github.com/o/b"}]
@@ -150,7 +150,7 @@ def test_the_image_follows_the_shape_of_the_data():
 async def test_reading_a_repo_again_adds_chart_data_to_a_story_already_in_the_bank(tmp_path):
     path, meta = str(tmp_path / "stories.json"), str(tmp_path / "meta.json")
     plain = json.dumps({"stories": [{k: STORY[k] for k in ("question", "test", "results", "decision", "chart_title")}]})
-    series = {"type": "before_after", "title": "t", "points": [{"label": "Final", "before": "63%", "after": "92.5%"}]}
+    series = {"type": "before_after", "title": "Answers rose from 63% to 92.5%", "points": [{"label": "Final", "before": "63%", "after": "92.5%"}]}
     richer = json.dumps({"stories": [{**{k: STORY[k] for k in ("question", "test", "results", "decision", "chart_title")},
                                       "series": series, "skills": ["reranker"]}]})
     sha = AsyncMock(return_value="sha1")
