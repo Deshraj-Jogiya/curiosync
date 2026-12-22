@@ -85,13 +85,14 @@ def enrich(item: dict, notes: dict) -> dict:
     out["notes"] = list(note.get("notes", []))
     out["exclude"] = bool(note.get("exclude", False))
     out["end_year"] = _end_year(item.get("dates", ""))
+    out["any_year"] = bool(note.get("any_year", False))
     return out
 
 
 def candidates(profile: dict, kind: str, notes: dict) -> list[dict]:
     min_year = notes.get("_settings", {}).get("min_year", 0)
     items = [enrich(i, notes) for i in featurable_items(profile, kind)]
-    return [i for i in items if not i["exclude"] and i["end_year"] >= min_year]
+    return [i for i in items if not i["exclude"] and (i["any_year"] or i["end_year"] >= min_year)]
 
 
 def relevance(item: dict) -> int:

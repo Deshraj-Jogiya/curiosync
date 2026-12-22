@@ -58,3 +58,10 @@ def test_history_round_trip(tmp_path):
     post_plan.append_history({"subject": "B"}, str(path))
     import json
     assert [h["subject"] for h in json.loads(path.read_text())] == ["A", "B"]
+
+
+def test_any_year_note_keeps_an_older_project():
+    notes = {"_settings": {"min_year": 2024}}
+    assert "Old Project" not in [i["title"] for i in post_plan.candidates(SAMPLE_PROFILE, "project", notes)]
+    notes["Old Project"] = {"any_year": True}
+    assert "Old Project" in [i["title"] for i in post_plan.candidates(SAMPLE_PROFILE, "project", notes)]

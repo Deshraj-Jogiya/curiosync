@@ -190,6 +190,7 @@
    "This was my first computer-vision project: teaching a CNN to classify shapes in still images, and checking it against classic OpenCV contour geometry so I could see where the model and the geometry disagree.",
    "I also wanted to learn how a trained model is served, so an image uploaded to S3 is classified on AWS Lambda."
   ],
-  "source": "individual reason from the project's own README/FINDINGS, under the owner's general direction (keep learning, stay current); owner correction in chat 2026-11-01"
+  "source": "individual reason from the project's own README/FINDINGS, under the owner's general direction (keep learning, stay current); owner correction in chat 2026-11-01",
+  "any_year": true
  }
 }
