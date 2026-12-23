@@ -4803,10 +4803,13 @@
       }
     ],
     "decision": "Canny edges locate each shape before the CNN classifies its crop.",
-    "chart_title": "Canny IoU 0.9318 vs Mask IoU 0.8185",
+    "chart_title": "Canny edges: 89.8% of boxes placed well, the mask 15.6%",
     "detail": "Canny-located crops yield 65.65% CNN accuracy versus 99.20% on full images, indicating the crop step is the next improvement target.",
     "skills": [
+      "Python",
       "OpenCV",
+      "PyTorch",
+      "computer vision",
       "NumPy"
     ],
     "sources": [
@@ -4829,7 +4832,7 @@
           }
         },
         {
-          "name": "Gaussian blur + Canny edges",
+          "name": "Canny edges",
           "values": {
             "Mean box IoU": "0.9318",
             "Images with IoU of 0.9 or more": "89.8%"
@@ -4934,8 +4937,10 @@
     "chart_title": "Exact-name matching misses 44.77% of H-1B approvals",
     "detail": "Exact-name matching alone would have missed 117,027 of the 261,397 approvals (44.77%).",
     "skills": [
-      "name matching",
-      "SQL"
+      "Python",
+      "pandas",
+      "SQL",
+      "name matching"
     ],
     "sources": [
       "https://github.com/Deshraj-Jogiya/Job-Search-CRM-Automation/blob/HEAD/docs/FINDINGS.md",
@@ -4950,57 +4955,43 @@
     "groups": {
       "group": "Matching step",
       "columns": [
-        "Employers",
-        "H-1B approvals",
-        "Approvals beyond the exact name"
+        "Extra approvals found"
       ],
       "rows": [
         {
           "name": "Exact name",
           "values": {
-            "Employers": "798",
-            "H-1B approvals": "142,293",
-            "Approvals beyond the exact name": "0"
+            "Extra approvals found": "0"
           }
         },
         {
-          "name": "Exact name plus legal entities",
+          "name": "Name + entities",
           "values": {
-            "Employers": "27",
-            "H-1B approvals": "18,522",
-            "Approvals beyond the exact name": "16,849"
+            "Extra approvals found": "16,849"
           }
         },
         {
-          "name": "Legal entities only",
+          "name": "Entities only",
           "values": {
-            "Employers": "68",
-            "H-1B approvals": "36,931",
-            "Approvals beyond the exact name": "36,931"
+            "Extra approvals found": "36,931"
           }
         },
         {
           "name": "Hand-checked alias",
           "values": {
-            "Employers": "30",
-            "H-1B approvals": "62,250",
-            "Approvals beyond the exact name": "61,846"
+            "Extra approvals found": "61,846"
           }
         },
         {
           "name": "Spaces ignored",
           "values": {
-            "Employers": "14",
-            "H-1B approvals": "453",
-            "Approvals beyond the exact name": "453"
+            "Extra approvals found": "453"
           }
         },
         {
           "name": "Doing business as",
           "values": {
-            "Employers": "51",
-            "H-1B approvals": "948",
-            "Approvals beyond the exact name": "948"
+            "Extra approvals found": "948"
           }
         }
       ]
@@ -5031,7 +5022,7 @@
       }
     ],
     "decision": "The resume check treats data quality as a required term in its own right, not as part of ETL.",
-    "chart_title": "What data engineer postings name",
+    "chart_title": "57.5% of data engineer postings name data quality",
     "detail": "After SQL (84.1%) and Python (73.2%), data quality is what data engineer postings name most, ahead of every cloud, Spark, Databricks and Snowflake. Only 6.2% of ML and AI engineer postings name it, although 65.0% name LLMs. The postings are the ones the app collected for its own search terms, not a random sample.",
     "skills": [
       "SQL",
@@ -5125,7 +5116,7 @@
       }
     ],
     "decision": "The wage level on a filing is read next to the title, because the title alone hides a $69,502 difference in median pay.",
-    "chart_title": "Data engineer base pay by wage level",
+    "chart_title": "Same data engineer title, $69,502 apart in median pay",
     "detail": "The median at level IV is $69,502 above level I. The largest step is from level II to III ($27,077). A quarter of level I filings pay $125,000 or more. These are employers that filed for H-1B workers, base pay only.",
     "skills": [
       "Python",
@@ -5139,42 +5130,32 @@
     "groups": {
       "group": "Wage level",
       "columns": [
-        "Lower quarter",
-        "Median",
-        "Upper quarter"
+        "Median base pay"
       ],
       "file": "exports/data_engineer_pay_by_level.csv",
       "rows": [
         {
           "name": "Level I",
           "values": {
-            "Lower quarter": "$84,000",
-            "Median": "$96,179",
-            "Upper quarter": "$125,000"
+            "Median base pay": "$96,179"
           }
         },
         {
           "name": "Level II",
           "values": {
-            "Lower quarter": "$97,000",
-            "Median": "$112,923",
-            "Upper quarter": "$130,853"
+            "Median base pay": "$112,923"
           }
         },
         {
           "name": "Level III",
           "values": {
-            "Lower quarter": "$122,866",
-            "Median": "$140,000",
-            "Upper quarter": "$162,925"
+            "Median base pay": "$140,000"
           }
         },
         {
           "name": "Level IV",
           "values": {
-            "Lower quarter": "$149,146",
-            "Median": "$165,681",
-            "Upper quarter": "$199,999"
+            "Median base pay": "$165,681"
           }
         }
       ]
@@ -5203,8 +5184,8 @@
         "value": "14.1%"
       }
     ],
-    "decision": "The table stays Parquet partitioned by month: 14.1% more disk buys a monthly query that opens 1.9% of what the CSV query reads.",
-    "chart_title": "Bytes one monthly query opens",
+    "decision": "The table stays as Parquet by month: 14.1% more disk buys a monthly query that opens 1.9% of what the CSV query reads.",
+    "chart_title": "One monthly query opens 51,072 bytes instead of 2,667,052",
     "detail": "Parquet stores the table in 33.4% of the CSV's space. Partitioning costs 14.1% more disk than one Parquet file, but the June query opens 51,072 bytes, 1.9% of what the CSV query reads. At 60,000 synthetic rows every query runs in milliseconds, so the bytes opened are the number that grows with the table, not the time.",
     "skills": [
       "Parquet",
@@ -5233,14 +5214,14 @@
           }
         },
         {
-          "name": "Parquet, one file",
+          "name": "One Parquet file",
           "values": {
             "Size on disk": "891,007",
             "Bytes the June query opens": "891,007"
           }
         },
         {
-          "name": "Parquet, partitioned by month",
+          "name": "Parquet by month",
           "values": {
             "Size on disk": "1,016,787",
             "Bytes the June query opens": "51,072"
@@ -5273,7 +5254,7 @@
       }
     ],
     "decision": "Automatic declines stay at 0.80, where 93.41% of declined loans default. Scores between 0.60 and 0.80 suit a manual review queue.",
-    "chart_title": "What moving the decline line changes",
+    "chart_title": "Declining at 0.60 catches 53.83% of defaults, not 34.27%",
     "detail": "Moving the line from 0.80 down to 0.60 catches 53.83% of defaults instead of 34.27%, but declines 15.01% of applications instead of 8.59%, and 16.04% of those it declines would have repaid. The loans are simulated.",
     "skills": [
       "scikit-learn",
