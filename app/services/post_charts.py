@@ -15,7 +15,7 @@ from app.services.post_visual import H, MARGIN, MUTED, TEXT, W, _accent, _canvas
 GRID = (43, 48, 54)
 SECOND = (168, 172, 178)  # a second series is drawn in the muted tone, never a second accent colour
 SEQUENCE_WORDS = {"day", "days", "date", "week", "month", "epoch", "epochs", "step", "steps", "iteration", "round", "time",
-                  "hour", "minute", "second", "trading", "index", "origin", "size", "rows", "records", "n"}
+                  "hour", "minute", "second", "trading", "index", "origin", "size", "rows", "records", "n", "threshold", "buffer"}
 
 
 def is_sequence_axis(label: str) -> bool:
@@ -242,7 +242,9 @@ def render_curves(story: dict, item: dict) -> tuple[str, str] | None:
     # A probability or rate is shown as a percent, as the posts write it (0.532 as 53.2%).
     pct = lo >= 0 and max(ys) <= 1 and bool(re.search(r"probab|rate|share|surviv", c["y_label"], re.IGNORECASE))
     vfmt = (lambda v: f"{v * 100:.4g}%") if pct else _fmt
-    sx, sy = _axes(draw, box, (min(p[0] for p in pts), max(p[0] for p in pts)), (lo, max(ys)), vfmt,
+    # Headroom above a count, so its highest line does not run into the axis label (days out of stock, 2027-01-13 draft).
+    top = max(ys) if pct or max(ys) in (1, 100) else max(ys) * 1.12
+    sx, sy = _axes(draw, box, (min(p[0] for p in pts), max(p[0] for p in pts)), (lo, top), vfmt,
                    whole_x=all(float(p[0]).is_integer() for p in pts))
     decision = (story.get("decision") or "").lower()
     named = [g for g in c["groups"] if g.lower() in decision]
@@ -254,7 +256,8 @@ def render_curves(story: dict, item: dict) -> tuple[str, str] | None:
         else:
             colour = CURVE_TONES[min(tone, len(CURVE_TONES) - 1)]
             tone += 1
-        falling = all(b[1] <= a[1] for a, b in zip(line, line[1:]))
+        # Only a survival curve is drawn as steps; a measure that falls as a setting rises is a plain line.
+        falling = bool(re.search(r"surviv", c["y_label"], re.IGNORECASE)) and all(b[1] <= a[1] for a, b in zip(line, line[1:]))
         path = []
         for k, (x, y) in enumerate(line):
             if falling and k:

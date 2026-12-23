@@ -58,6 +58,7 @@
   "source": "individual reason from the project's own README/FINDINGS, under the owner's general direction (keep learning, stay current); owner correction in chat 2026-11-01"
  },
  "Sentence Transformers": {
+  "simulated": false,
   "notes": [
    "Using ready-made embedding models left me not knowing what happens inside them, so I built a sentence transformer myself on Small BERT and extended it to two tasks to see how a shared backbone learns both.",
    "Then I wanted to know what fine-tuning really changes, so I trained a LoRA adapter on Qwen2.5-0.5B on a free GPU and compared its answers with the base model's on held-out instructions."

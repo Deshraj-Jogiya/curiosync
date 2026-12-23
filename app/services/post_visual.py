@@ -683,8 +683,9 @@ def render_group_chart(story: dict, item: dict) -> tuple[str, str] | None:
     name_w = max(draw.textlength(r["name"], font=nf) for r in rows) + 28
     vf = _font(34, True)
     panel_h = (H - 150 - y) // len(cols)
-    bar_slot = min(84, (panel_h - 70) // len(rows))
-    bar_h = max(28, bar_slot - 22)
+    # Few rows get thicker bars, so a two-row chart does not leave half the card empty.
+    bar_slot = min(132, (panel_h - 70) // len(rows))
+    bar_h = max(28, min(84, bar_slot - 22))
     for c in cols:
         draw.text((MARGIN, y), c, font=_font(32, True), fill=MUTED)
         top_y = y + 56

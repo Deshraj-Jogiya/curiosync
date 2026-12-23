@@ -4800,6 +4800,14 @@
       {
         "label": "Images with IoU ≥0.9 (Canny)",
         "value": "89.8%"
+      },
+      {
+        "label": "CNN accuracy on Canny crops",
+        "value": "65.65%"
+      },
+      {
+        "label": "CNN accuracy on full images",
+        "value": "99.20%"
       }
     ],
     "decision": "Canny edges locate each shape before the CNN classifies its crop.",
@@ -5300,6 +5308,866 @@
           "values": {
             "Defaults caught": "21.37%",
             "Applications declined": "5.15%"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "ai-ml-data-science-simulation-3",
+    "subject": "AI-ML Data Science Simulation",
+    "question": "Can extra stock make up for a weaker forecast?",
+    "test": "Replayed the same weekly top-up on the same test weeks with the buffer raised from 0% to 30%, for ordering from last week's sales and from the forecast",
+    "results": [
+      {
+        "label": "Stock-out days, last week's sales, 30% buffer",
+        "value": "27"
+      },
+      {
+        "label": "Stock-out days, forecast, 10% buffer",
+        "value": "20"
+      },
+      {
+        "label": "Fill rate, last week's sales, 30% buffer",
+        "value": "96.2%"
+      },
+      {
+        "label": "Fill rate, forecast, 10% buffer",
+        "value": "99.5%"
+      }
+    ],
+    "decision": "The forecast keeps its 10% buffer.",
+    "chart_title": "Even 30% extra stock leaves 27 stock-out days",
+    "detail": "At a 30% buffer, last week's sales leaves 237.1 unsold units per branch and category each week, the forecast at 10% leaves 57.5. A 15% buffer on the forecast removes 19 of its 20 stock-out days for 38.7 more unsold units.",
+    "skills": [
+      "Python",
+      "scikit-learn",
+      "demand forecasting",
+      "simulation"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/AI-ML-Data-Science-Simulation/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": true,
+    "media_checked": "2026-12-23",
+    "curves": {
+      "file": "exports/safety_factor_sweep.csv",
+      "group": "series",
+      "x_label": "extra stock buffer (%)",
+      "y_label": "days out of stock",
+      "groups": {
+        "Last week's sales": [
+          [
+            0,
+            87.0
+          ],
+          [
+            5,
+            72.0
+          ],
+          [
+            10,
+            51.0
+          ],
+          [
+            15,
+            44.0
+          ],
+          [
+            20,
+            37.0
+          ],
+          [
+            25,
+            32.0
+          ],
+          [
+            30,
+            27.0
+          ]
+        ],
+        "Forecast": [
+          [
+            0,
+            67.0
+          ],
+          [
+            5,
+            40.0
+          ],
+          [
+            10,
+            20.0
+          ],
+          [
+            15,
+            1.0
+          ],
+          [
+            20,
+            0.0
+          ],
+          [
+            25,
+            0.0
+          ],
+          [
+            30,
+            0.0
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "extending-stem-across-asl-5",
+    "subject": "Extending STEM across ASL",
+    "question": "Do the OpenCV hand-shape values add anything over the landmarks?",
+    "test": "Retrained the same model, split and seed with the 12 OpenCV contour values per frame set to zero",
+    "results": [
+      {
+        "label": "First guess correct, with outline",
+        "value": "75.86%"
+      },
+      {
+        "label": "First guess correct, landmarks only",
+        "value": "65.52%"
+      },
+      {
+        "label": "In the top three, with outline",
+        "value": "94.83%"
+      },
+      {
+        "label": "In the top three, landmarks only",
+        "value": "91.38%"
+      }
+    ],
+    "decision": "The browser version keeps the outline values.",
+    "chart_title": "Without the hand outline, accuracy falls to 65.52%",
+    "detail": "Without the contour values, 6 more of the 58 held-out clips are missed. OpenCV.js runs the same contour steps in the browser.",
+    "skills": [
+      "Python",
+      "PyTorch",
+      "OpenCV",
+      "machine learning"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Extending-STEM-across-ASL/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": false,
+    "media_checked": "2026-12-23",
+    "groups": {
+      "group": "Input",
+      "columns": [
+        "First guess correct",
+        "In the top three"
+      ],
+      "file": "exports/word_sign_ablation.json",
+      "rows": [
+        {
+          "name": "With outline",
+          "values": {
+            "First guess correct": "75.86%",
+            "In the top three": "94.83%"
+          }
+        },
+        {
+          "name": "Landmarks only",
+          "values": {
+            "First guess correct": "65.52%",
+            "In the top three": "91.38%"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "tax-anomaly-audit-compliance-engine-5",
+    "subject": "Tax Anomaly Audit Compliance Engine",
+    "question": "Where should the model's flag line sit, given the tax-rate rule?",
+    "test": "Moved the risk-score line from 40 to 80 and counted what the model catches that the tax-rate rule does not",
+    "results": [
+      {
+        "label": "Extra anomalies found at line 40",
+        "value": "2"
+      },
+      {
+        "label": "Extra false alarms at line 40",
+        "value": "94"
+      },
+      {
+        "label": "Extra false alarms at line 65",
+        "value": "1"
+      },
+      {
+        "label": "Entries opened in priority order to reach 90%",
+        "value": "43"
+      }
+    ],
+    "decision": "The line stays at 65; the 2 anomalies both layers miss need a new rule.",
+    "chart_title": "A lower line adds 94 false alarms for 2 finds",
+    "detail": "From a line of 45 upward the model never finds an anomaly the rule missed. Opening entries in priority order (rule hits, then risk score) reaches 90% of the injected anomalies after 43 entries instead of 1,108.",
+    "skills": [
+      "Python",
+      "scikit-learn",
+      "anomaly detection",
+      "machine learning"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Tax-Anomaly-Audit-Pipeline/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": true,
+    "media_checked": "2026-12-23",
+    "groups": {
+      "group": "Alarm line",
+      "columns": [
+        "Extra false alarms",
+        "Extra bad entries found"
+      ],
+      "file": "exports/model_threshold_sweep.csv",
+      "rows": [
+        {
+          "name": "Line at 40",
+          "values": {
+            "Extra false alarms": "94",
+            "Extra bad entries found": "2"
+          }
+        },
+        {
+          "name": "Line at 50",
+          "values": {
+            "Extra false alarms": "32",
+            "Extra bad entries found": "0"
+          }
+        },
+        {
+          "name": "Line at 60",
+          "values": {
+            "Extra false alarms": "4",
+            "Extra bad entries found": "0"
+          }
+        },
+        {
+          "name": "Line at 65",
+          "values": {
+            "Extra false alarms": "1",
+            "Extra bad entries found": "0"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "talentvenue-eventintel-2",
+    "subject": "TalentVenue EventIntel: Enterprise Data Platform & Predictive Intelligence",
+    "question": "Which contracts cancel most often?",
+    "test": "Grouped all 10,000 contracts by how far ahead of the event they were booked, then by size",
+    "results": [
+      {
+        "label": "Cancelled, booked 30 days or less ahead",
+        "value": "19.56%"
+      },
+      {
+        "label": "Cancelled, booked 31-90 days ahead",
+        "value": "9.53%"
+      },
+      {
+        "label": "Cancelled, largest fifth by value",
+        "value": "23.79%"
+      },
+      {
+        "label": "Share booked 30 days or less ahead",
+        "value": "78.94%"
+      }
+    ],
+    "decision": "Lead time and value stay in the model; short-notice, high-value bookings are confirmed with the client first.",
+    "chart_title": "Short-notice bookings cancel at 19.56%, about twice the next group",
+    "detail": "Booked over 180 days ahead cancels at 15.12% on only 86 contracts. The other four fifths by value cancel at 14.21% to 17.40%. The rates are descriptive.",
+    "skills": [
+      "Python",
+      "pandas",
+      "SQL",
+      "data analysis",
+      "machine learning"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/TalentVenue_EventIntel/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": false,
+    "media_checked": "2026-12-23",
+    "groups": {
+      "group": "Booked ahead",
+      "columns": [
+        "Cancelled"
+      ],
+      "file": "exports/cancellation_by_lead_time.csv",
+      "rows": [
+        {
+          "name": "30 days or less",
+          "values": {
+            "Cancelled": "19.56%"
+          }
+        },
+        {
+          "name": "31-90 days",
+          "values": {
+            "Cancelled": "9.53%"
+          }
+        },
+        {
+          "name": "91-180 days",
+          "values": {
+            "Cancelled": "12.50%"
+          }
+        },
+        {
+          "name": "Over 180 days",
+          "values": {
+            "Cancelled": "15.12%"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "multi-state-land-use-emissions-analysis-7",
+    "subject": "Multi-State Land Use Emissions Analysis",
+    "question": "How small a shock does the detector still catch?",
+    "test": "Injected 100 shocks of one size at a time into the same simulated daily records and ran the detector on each version",
+    "results": [
+      {
+        "label": "Shocks caught at 1%",
+        "value": "100 of 100"
+      },
+      {
+        "label": "Shocks caught at 0.75%",
+        "value": "96 of 100"
+      },
+      {
+        "label": "Shocks caught at 0.5%",
+        "value": "49 of 100"
+      },
+      {
+        "label": "Shocks caught at 0.25%",
+        "value": "1 of 100"
+      }
+    ],
+    "decision": "The detection threshold stays.",
+    "chart_title": "The detector catches every shock of 1% or more",
+    "detail": "The first check found 53 of 53 planted shocks, which were 2% to 8% in size. Daily noise is about 0.1%. False alarms stayed at 2 in every run.",
+    "skills": [
+      "Python",
+      "pandas",
+      "anomaly detection",
+      "statistics"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Multi-State-Land-Use-Emissions-Analysis/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": true,
+    "media_checked": "2026-12-23",
+    "curves": {
+      "file": "exports/shock_sensitivity.csv",
+      "group": "series",
+      "x_label": "shock size (%)",
+      "y_label": "shocks caught of 100",
+      "groups": {
+        "Caught": [
+          [
+            0.25,
+            1.0
+          ],
+          [
+            0.5,
+            49.0
+          ],
+          [
+            0.75,
+            96.0
+          ],
+          [
+            1.0,
+            100.0
+          ],
+          [
+            1.5,
+            100.0
+          ],
+          [
+            2.0,
+            100.0
+          ],
+          [
+            3.0,
+            100.0
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "sentence-transformers-multi-task-learnin-2",
+    "subject": "Sentence Transformers, Multi-Task Learning & LLM Fine-Tuning",
+    "question": "Did the adapter learn anything the greedy answers did not show?",
+    "test": "Scored 60 held-out reference answers under the base model and with the adapter",
+    "results": [
+      {
+        "label": "Examples improved",
+        "value": "57 of 60"
+      },
+      {
+        "label": "Average loss, base model",
+        "value": "2.3599"
+      },
+      {
+        "label": "Average loss, with adapter",
+        "value": "1.9946"
+      },
+      {
+        "label": "Loss reduction, classification",
+        "value": "33.4%"
+      },
+      {
+        "label": "Loss reduction, creative writing",
+        "value": "4.0%"
+      }
+    ],
+    "decision": "Held-out loss is the measure for any future adapter, with 5 readable answers as a spot check.",
+    "chart_title": "57 of 60 answers moved closer after fine-tuning",
+    "detail": "The greedy comparison changed only 1 of 5 answers. Classification answers are short labels. 3 examples got slightly worse.",
+    "skills": [
+      "Python",
+      "PyTorch",
+      "LoRA",
+      "LLM fine-tuning",
+      "Hugging Face"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/sentence-transformers-llm-finetuning/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": false,
+    "media_checked": "2026-12-23",
+    "groups": {
+      "group": "Kind of question",
+      "columns": [
+        "Drop in loss (bigger is better)"
+      ],
+      "file": "finetuning/heldout_loss_by_category.csv",
+      "rows": [
+        {
+          "name": "Classification",
+          "values": {
+            "Drop in loss (bigger is better)": "33.4%"
+          }
+        },
+        {
+          "name": "Open QA",
+          "values": {
+            "Drop in loss (bigger is better)": "20.1%"
+          }
+        },
+        {
+          "name": "Brainstorming",
+          "values": {
+            "Drop in loss (bigger is better)": "9.9%"
+          }
+        },
+        {
+          "name": "General QA",
+          "values": {
+            "Drop in loss (bigger is better)": "9.1%"
+          }
+        },
+        {
+          "name": "Creative writing",
+          "values": {
+            "Drop in loss (bigger is better)": "4.0%"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "sales-analytics-rfm-customer-segmentatio-2",
+    "subject": "Sales Analytics & RFM Customer Segmentation Pipeline",
+    "question": "Is 4 the right number of segments?",
+    "test": "Reran the same K-Means on 2,000 customers for 2 to 8 segments and compared separation, variance explained and the smallest segment",
+    "results": [
+      {
+        "label": "Silhouette score, 2 segments",
+        "value": "0.7544"
+      },
+      {
+        "label": "Silhouette score, 4 segments",
+        "value": "0.6407"
+      },
+      {
+        "label": "Variance explained, 4 segments",
+        "value": "93.90%"
+      },
+      {
+        "label": "Smallest group, 5 segments",
+        "value": "57"
+      }
+    ],
+    "decision": "Keep 4 segments.",
+    "chart_title": "The score prefers 2 groups, campaigns need 4",
+    "detail": "Two segments split only the VIP group from everyone else. Four separate the rest by recency. A fifth adds 1.95 points of variance.",
+    "skills": [
+      "Python",
+      "scikit-learn",
+      "SQL",
+      "customer segmentation",
+      "statistics"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Sales-Customer-Segmentation-Pipeline/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": true,
+    "media_checked": "2026-12-23",
+    "groups": {
+      "group": "Groups",
+      "columns": [
+        "Silhouette score",
+        "Customers in the smallest group"
+      ],
+      "file": "exports/segment_count_check.csv",
+      "rows": [
+        {
+          "name": "2 groups",
+          "values": {
+            "Silhouette score": "0.7544",
+            "Customers in the smallest group": "400"
+          }
+        },
+        {
+          "name": "3 groups",
+          "values": {
+            "Silhouette score": "0.6947",
+            "Customers in the smallest group": "343"
+          }
+        },
+        {
+          "name": "4 groups",
+          "values": {
+            "Silhouette score": "0.6407",
+            "Customers in the smallest group": "159"
+          }
+        },
+        {
+          "name": "5 groups",
+          "values": {
+            "Silhouette score": "0.6272",
+            "Customers in the smallest group": "57"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "real-time-iot-telematics-predictive-main-2",
+    "subject": "Real-Time IoT Telematics & Predictive Maintenance",
+    "question": "Where should the Z-score alarm line sit?",
+    "test": "Moved the alarm threshold from 2 to 5 and matched the flags against 214 planted sensor spikes",
+    "results": [
+      {
+        "label": "False alarms at 3.0",
+        "value": "22"
+      },
+      {
+        "label": "False alarms at 3.5",
+        "value": "2"
+      },
+      {
+        "label": "Spikes caught at 3.0",
+        "value": "210 of 214"
+      },
+      {
+        "label": "Spikes caught at 3.5",
+        "value": "208 of 214"
+      },
+      {
+        "label": "Spikes caught at 5.0",
+        "value": "157 of 214"
+      }
+    ],
+    "decision": "The detector stays at 3.0; 3.5 is the setting to switch to if the team cannot keep up.",
+    "chart_title": "Raising the line to 5.0 misses 57 of 214 spikes",
+    "detail": "A missed battery or motor spike costs more than reviewing a false alarm. At 4.0 and above every flag is a real spike.",
+    "skills": [
+      "Python",
+      "pandas",
+      "streaming data",
+      "anomaly detection",
+      "statistics"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/IoT-Telematics-Predictive-Maintenance/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": true,
+    "media_checked": "2026-12-23",
+    "curves": {
+      "file": "exports/zscore_threshold_sweep.csv",
+      "group": "series",
+      "x_label": "alarm threshold (z-score)",
+      "y_label": "share (rate)",
+      "groups": {
+        "Alarms that are real": [
+          [
+            2.0,
+            0.272
+          ],
+          [
+            2.5,
+            0.582
+          ],
+          [
+            3.0,
+            0.9052
+          ],
+          [
+            3.5,
+            0.9905
+          ],
+          [
+            4.0,
+            1.0
+          ],
+          [
+            4.5,
+            1.0
+          ],
+          [
+            5.0,
+            1.0
+          ]
+        ],
+        "Spikes caught": [
+          [
+            2.0,
+            0.9953
+          ],
+          [
+            2.5,
+            0.9953
+          ],
+          [
+            3.0,
+            0.9813
+          ],
+          [
+            3.5,
+            0.972
+          ],
+          [
+            4.0,
+            0.9346
+          ],
+          [
+            4.5,
+            0.8551
+          ],
+          [
+            5.0,
+            0.7336
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "clinical-trials-patient-outcomes-analysi-4",
+    "subject": "Clinical Trials Patient Outcomes Analysis",
+    "question": "Is each dose worth its side effects?",
+    "test": "Compared each dosage arm with Control on the same simulated patients: extra share alive at day 365 and extra share with an adverse event",
+    "results": [
+      {
+        "label": "Extra survivors per 100, high dosage",
+        "value": "37.4"
+      },
+      {
+        "label": "Extra adverse events per 100, high dosage",
+        "value": "15.3"
+      },
+      {
+        "label": "Extra survivors per 100, low dosage",
+        "value": "17.5"
+      },
+      {
+        "label": "Extra adverse events per 100, low dosage",
+        "value": "2.3"
+      }
+    ],
+    "decision": "The report shows survival gain and harm side by side for each arm.",
+    "chart_title": "37.4 more survivors per 100, and 15.3 more adverse events",
+    "detail": "Intervals are 2,000 bootstrap resamples. High dosage: survivors 23.0 to 51.3, adverse events 4.3 to 26.4, 80 patients. The low dosage has 75 patients and no adverse-event increase the data can separate from zero.",
+    "skills": [
+      "Python",
+      "statistics",
+      "survival analysis",
+      "bootstrap"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Clinical-Trials-Outcomes-Analysis/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": true,
+    "media_checked": "2026-12-23",
+    "groups": {
+      "group": "Dose",
+      "columns": [
+        "Extra survivors per 100",
+        "Extra adverse events per 100"
+      ],
+      "file": "exports/benefit_harm.csv",
+      "rows": [
+        {
+          "name": "Low dosage",
+          "values": {
+            "Extra survivors per 100": "17.5",
+            "Extra adverse events per 100": "2.3"
+          }
+        },
+        {
+          "name": "High dosage",
+          "values": {
+            "Extra survivors per 100": "37.4",
+            "Extra adverse events per 100": "15.3"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "automated-daily-data-insights-3",
+    "subject": "Automated Daily Data Insights",
+    "question": "How often does the 2-standard-deviation rule fire over five years of real prices?",
+    "test": "Scored 1,234 trading days of SPY closes, December 2021 to December 2026, with the same 20-day rolling z-score and compared with a bell curve",
+    "results": [
+      {
+        "label": "Days beyond 3 standard deviations",
+        "value": "6"
+      },
+      {
+        "label": "Share of days beyond 3",
+        "value": "0.49%"
+      },
+      {
+        "label": "Bell curve share beyond 3",
+        "value": "0.27%"
+      },
+      {
+        "label": "Days beyond 2 standard deviations",
+        "value": "49"
+      },
+      {
+        "label": "Times the bell curve beyond 3",
+        "value": "1.80"
+      }
+    ],
+    "decision": "The report keeps the 2-standard-deviation flag and treats a flag above 3 as a real outlier.",
+    "chart_title": "Moves beyond 3 deviations: 1.80 times the bell curve",
+    "detail": "At 2 standard deviations the rule fired on 49 of 1,234 days, 0.87 times the bell curve. At 2.5 it was 1.31 times.",
+    "skills": [
+      "Python",
+      "pandas",
+      "statistics",
+      "GitHub Actions",
+      "data pipelines"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/automated-data-insights/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": false,
+    "media_checked": "2026-12-23",
+    "groups": {
+      "group": "Size of move",
+      "columns": [
+        "Times the bell curve"
+      ],
+      "file": "exports/tail_check.csv",
+      "rows": [
+        {
+          "name": "2.0 deviations",
+          "values": {
+            "Times the bell curve": "0.87"
+          }
+        },
+        {
+          "name": "2.5 deviations",
+          "values": {
+            "Times the bell curve": "1.31"
+          }
+        },
+        {
+          "name": "3.0 deviations",
+          "values": {
+            "Times the bell curve": "1.80"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "ai-model-observability-fairness-audits-6",
+    "subject": "AI Model Observability & Fairness Audits",
+    "question": "How long after the drift began did each check alert?",
+    "test": "Read the 60-day simulated audit and found the first alert day of each check; accuracy needs outcomes that arrive 7 days late",
+    "results": [
+      {
+        "label": "Input check, first alert day",
+        "value": "40"
+      },
+      {
+        "label": "Accuracy check, first alert day",
+        "value": "47"
+      },
+      {
+        "label": "Accuracy points lost by day 40",
+        "value": "6.68"
+      },
+      {
+        "label": "Accuracy points lost by day 60",
+        "value": "33.88"
+      }
+    ],
+    "decision": "The input check triggers review and retraining.",
+    "chart_title": "Input check: 9 days. Accuracy check: 16 days.",
+    "detail": "The drift begins on day 31. An accuracy check needs outcome labels, which arrive 7 days after the prediction.",
+    "skills": [
+      "Python",
+      "SQL",
+      "statistics",
+      "model monitoring",
+      "machine learning"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/AI-Model-Observability-Auditing/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": true,
+    "media_checked": "2026-12-23",
+    "groups": {
+      "group": "Check",
+      "columns": [
+        "Days until the first alert"
+      ],
+      "file": "exports/first_alert_days.csv",
+      "rows": [
+        {
+          "name": "Input check",
+          "values": {
+            "Days until the first alert": "9"
+          }
+        },
+        {
+          "name": "Accuracy check",
+          "values": {
+            "Days until the first alert": "16"
+          }
+        },
+        {
+          "name": "Approval gap",
+          "values": {
+            "Days until the first alert": "21"
           }
         }
       ]
