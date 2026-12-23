@@ -921,5 +921,101 @@
       "solid-object-detection-identification-1"
     ],
     "approved_by": "owner in chat 2026-12-22"
+  },
+  {
+    "id": "chat-2027-01-06-job-market-lakehouse-5",
+    "format": "lesson",
+    "subject": "Job Market Lakehouse",
+    "text": "Partitioning made my table bigger on disk, and it was still the right call.\n\nJob Market Lakehouse is a personal portfolio project that turns 60,000 synthetic job postings into monthly reports with Spark and Hive. I built it to understand how a whole data system fits together, not just one piece.\n\nEveryone recommends Parquet and partitions. I wanted to know what each one saves on its own, so I stored the same rows three ways and counted the June 2025 postings in each.\n\nAs a CSV, the count opens 2,667,052 bytes. One Parquet file brings that down to 891,007. Splitting the Parquet by month brings it to 51,072.\n\nThe price is on disk: the monthly version takes 14.1% more space than the single file.\n\nAt this size every version answers in milliseconds, so speed proves nothing here. Bytes opened is the number that grows with the table, and I kept the monthly layout because of it.\n\nHow do you decide when a partition is worth its extra files?\n\n#ApacheSpark #DataEngineering",
+    "image": "assets/approved/chat-2027-01-06-job-market-lakehouse-5.png",
+    "alt_text": "Bar chart, One monthly query opens 51,072 bytes instead of 2,667,052, by layout: Size on disk: CSV 2,667,052, One Parquet file 891,007, Parquet by month 1,016,787; Bytes the June query opens: CSV 2,667,052, One Parquet file 891,007, Parquet by month 51,072. Simulated data.",
+    "post_day": "2027-01-06",
+    "history_entry": {
+      "date": "2027-01-06",
+      "format": "lesson",
+      "subject": "Job Market Lakehouse",
+      "hook_type": "measured_result",
+      "opener_words": [
+        "partitioning",
+        "made",
+        "my",
+        "table",
+        "bigger",
+        "on",
+        "disk",
+        "and",
+        "it",
+        "was"
+      ],
+      "text": "Partitioning made my table bigger on disk, and it was still the right call.\n\nJob Market Lakehouse is a personal portfolio project that turns 60,000 synthetic job postings into monthly reports with Spark and Hive. I built it to understand how a whole data system fits together, not just one piece.\n\nEveryone recommends Parquet and partitions. I wanted to know what each one saves on its own, so I stored the same rows three ways and counted the June 2025 postings in each.\n\nAs a CSV, the count opens 2,667,052 bytes. One Parquet file brings that down to 891,007. Splitting the Parquet by month brings it to 51,072.\n\nThe price is on disk: the monthly version takes 14.1% more space than the single file.\n\nAt this size every version answers in milliseconds, so speed proves nothing here. Bytes opened is the number that grows with the table, and I kept the monthly layout because of it.\n\nHow do you decide when a partition is worth its extra files?\n\n#ApacheSpark #DataEngineering",
+      "story_id": "job-market-lakehouse-5"
+    },
+    "document": null,
+    "document_title": null,
+    "approved_by": "owner in chat 2026-12-23"
+  },
+  {
+    "id": "chat-2027-01-08-job-search-crm-ai-application-tailoring--5",
+    "format": "decision",
+    "subject": "Job Search CRM & AI Application Tailoring Center",
+    "text": "Two people can hold the same data engineer title and sit $69,502 apart in median base pay.\n\nJob Search CRM & AI Application Tailoring Center is the platform I built for my own job search, after more than two years of looking. It reads public government data next to every posting, including the wage filings employers make for H-1B workers.\n\nEach filing carries a wage level from I (entry) to IV (fully experienced). I grouped 7,426 certified data engineer filings from fiscal year 2026 that way.\n\nThe median runs from $96,179 for entry to $112,923, then $140,000, then $165,681 at the top.\n\nThe biggest jump is from II to III, at $27,077. And a quarter of entry filings pay $125,000 or more, which beats the typical offer one step up.\n\nThese are only employers that filed for H-1B workers, and location matters too. Still, the title alone told me very little, so I now read both.\n\nIf you hire data engineers, what moves someone from II to III?\n\n#DataEngineering #Python",
+    "image": "assets/approved/chat-2027-01-08-job-search-crm-ai-application-tailoring--5.png",
+    "alt_text": "Bar chart, Same data engineer title, $69,502 apart in median pay, by wage level: Median base pay: Level I $96,179, Level II $112,923, Level III $140,000, Level IV $165,681.",
+    "post_day": "2027-01-08",
+    "history_entry": {
+      "date": "2027-01-08",
+      "format": "decision",
+      "subject": "Job Search CRM & AI Application Tailoring Center",
+      "hook_type": "measured_result",
+      "opener_words": [
+        "two",
+        "people",
+        "can",
+        "hold",
+        "the",
+        "same",
+        "data",
+        "engineer",
+        "title",
+        "and"
+      ],
+      "text": "Two people can hold the same data engineer title and sit $69,502 apart in median base pay.\n\nJob Search CRM & AI Application Tailoring Center is the platform I built for my own job search, after more than two years of looking. It reads public government data next to every posting, including the wage filings employers make for H-1B workers.\n\nEach filing carries a wage level from I (entry) to IV (fully experienced). I grouped 7,426 certified data engineer filings from fiscal year 2026 that way.\n\nThe median runs from $96,179 for entry to $112,923, then $140,000, then $165,681 at the top.\n\nThe biggest jump is from II to III, at $27,077. And a quarter of entry filings pay $125,000 or more, which beats the typical offer one step up.\n\nThese are only employers that filed for H-1B workers, and location matters too. Still, the title alone told me very little, so I now read both.\n\nIf you hire data engineers, what moves someone from II to III?\n\n#DataEngineering #Python",
+      "story_id": "job-search-crm-ai-application-tailoring--5"
+    },
+    "document": null,
+    "document_title": null,
+    "approved_by": "owner in chat 2026-12-23"
+  },
+  {
+    "id": "chat-2027-01-11-fintech-credit-risk-fraud-command-center-4",
+    "format": "project_spotlight",
+    "subject": "FinTech Credit Risk & Fraud Command Center",
+    "text": "My credit model could catch 53.83% of defaults instead of 34.27%. I left it where it was.\n\nFinTech Credit Risk & Fraud Command Center is a personal portfolio project on simulated loans. My father took a big loss when a long-running scam was exposed, and that is what pulled me toward this subject.\n\nA Random Forest gives every application a risk score. Someone still has to choose the score where the answer becomes no, so I tested that line on the 20% of loans the model had never seen.\n\nDeclining from 0.60 upward catches more defaults, but it turns away 15.01% of applicants instead of 8.59%. Of the people it declines, 16.04% would have repaid.\n\nAt 0.80, 93.41% of declined loans do default. That is strict enough for an automatic no.\n\nSo the automatic no stays there, and scores between the two lines are where I would send a person to look.\n\nWho sets that line where you work, data scientists or risk managers?\n\n#MachineLearning #CreditRisk",
+    "image": "assets/approved/chat-2027-01-11-fintech-credit-risk-fraud-command-center-4.png",
+    "alt_text": "Bar chart, Declining at 0.60 catches 53.83% of defaults, not 34.27%, by decline threshold: Defaults caught: 0.60 53.83%, 0.70 45.77%, 0.80 34.27%, 0.90 21.37%; Applications declined: 0.60 15.01%, 0.70 11.85%, 0.80 8.59%, 0.90 5.15%. Simulated data.",
+    "post_day": "2027-01-11",
+    "history_entry": {
+      "date": "2027-01-11",
+      "format": "project_spotlight",
+      "subject": "FinTech Credit Risk & Fraud Command Center",
+      "hook_type": "measured_result",
+      "opener_words": [
+        "my",
+        "credit",
+        "model",
+        "could",
+        "catch",
+        "53",
+        "83%",
+        "of",
+        "defaults",
+        "instead"
+      ],
+      "text": "My credit model could catch 53.83% of defaults instead of 34.27%. I left it where it was.\n\nFinTech Credit Risk & Fraud Command Center is a personal portfolio project on simulated loans. My father took a big loss when a long-running scam was exposed, and that is what pulled me toward this subject.\n\nA Random Forest gives every application a risk score. Someone still has to choose the score where the answer becomes no, so I tested that line on the 20% of loans the model had never seen.\n\nDeclining from 0.60 upward catches more defaults, but it turns away 15.01% of applicants instead of 8.59%. Of the people it declines, 16.04% would have repaid.\n\nAt 0.80, 93.41% of declined loans do default. That is strict enough for an automatic no.\n\nSo the automatic no stays there, and scores between the two lines are where I would send a person to look.\n\nWho sets that line where you work, data scientists or risk managers?\n\n#MachineLearning #CreditRisk",
+      "story_id": "fintech-credit-risk-fraud-command-center-4"
+    },
+    "document": null,
+    "document_title": null,
+    "approved_by": "owner in chat 2026-12-23"
   }
 ]
