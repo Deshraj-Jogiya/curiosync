@@ -769,5 +769,36 @@
       "hook": "measured_result",
       "slot": "morning"
     }
+  },
+  {
+    "date": "2026-12-23",
+    "format": "decision",
+    "subject": "Extending STEM across ASL",
+    "hook_type": "measured_result",
+    "opener_words": [
+      "my",
+      "pytorch",
+      "sign",
+      "recognition",
+      "model",
+      "takes",
+      "8",
+      "9",
+      "ms",
+      "the"
+    ],
+    "text": "My PyTorch sign recognition model takes 8.9 ms. The whole Python request takes 1090.5 ms, and almost none of that wait is the model.\n\nExtending STEM across ASL comes from a study behind the project: only about 16% of ASL users go on to higher education at a university, and a lack of signs for STEM terms, and of people who know them, was one of several main reasons. This project recognises word signs from webcam video.\n\nFor it to work live, the answer has to come back while the person is still signing. So I sent 20 requests of 30 JPEG frames each, a two-second recording, to the Flask /recognize-sign endpoint and timed every stage on a laptop CPU.\n\nDecoding the frames with OpenCV took 76.2 ms at the median. Extracting hand features took 997.0 ms. The neural network itself was the smallest stage of all.\n\nThe hand landmarker is where the time goes, so that is what I changed: it is built once and reused across requests. Every answer also returns its time per stage, so the next slow step shows up in the response itself.\n\nWhen the slowest step in a pipeline is the preprocessing rather than the model, where do you look first to speed it up?\n\n#PyTorch #ComputerVision",
+    "story_id": "extending-stem-across-asl-3",
+    "approved_id": "chat-2026-12-23-extending-stem-across-asl-3",
+    "post_id": "urn:li:ugcPost:7541588058337603584",
+    "posted_at": "2026-12-23T19:38:29+00:00",
+    "media": "document",
+    "trigger": "schedule",
+    "factors": {
+      "media": "document",
+      "angle": "decision",
+      "hook": "measured_result",
+      "slot": "afternoon"
+    }
   }
 ]
