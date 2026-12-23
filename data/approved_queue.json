@@ -886,5 +886,40 @@
     "document": null,
     "document_title": null,
     "approved_by": "owner in chat 2026-11-24 (text from run 45302337859; image redrawn: days wrong, not days per weekday)"
+  },
+  {
+    "id": "chat-2027-01-04-solid-object-detection-3",
+    "format": "project_spotlight",
+    "subject": "Solid Object Detection & Identification",
+    "text": "A classifier that is right 99.2% of the time can still be sure and wrong. My PyTorch model called 98% of heptagons hexagons.\n\nSolid Object Detection & Identification is my first computer-vision project. A CNN learns to classify seven shapes in still images, and classic OpenCV contour geometry checks its answers, so I could see where the two disagree.\n\nThe mistake has a simple cause: the model cannot say \"none of these.\" It has to pick one of the seven names it knows. To see how far that goes, I generated 1,200 images of six kinds it had never been taught, including octagons, crescents and plus signs. It was at least 90% sure about 72.8% of them, and wrong every time.\n\nSo I added one rule. An answer is trusted only when the network is that sure and the outline measured by OpenCV gives the same name. Unknown images that got through fell to 22.0%.\n\nIt has a price. Only 64.3% of the familiar images now pass without a second look, though every one that passed was right. Plus signs still slip by, because both methods read them as stars.\n\nIf you run a classifier on real inputs, how do you catch the ones that belong to none of its classes?\n\n#MachineLearning #PyTorch",
+    "image": "assets/approved/chat-2027-01-04-solid-object-detection-3.png",
+    "alt_text": "A purple seven-sided shape made of large pixels, its corners numbered 1 to 7, under the words: My model is 99.9% sure this is a hexagon. Count the corners.",
+    "post_day": "2027-01-04",
+    "history_entry": {
+      "date": "2027-01-04",
+      "format": "project_spotlight",
+      "subject": "Solid Object Detection & Identification",
+      "hook_type": "measured_result",
+      "opener_words": [
+        "a",
+        "classifier",
+        "that",
+        "is",
+        "right",
+        "99",
+        "2%",
+        "of",
+        "the",
+        "time"
+      ],
+      "text": "A classifier that is right 99.2% of the time can still be sure and wrong. My PyTorch model called 98% of heptagons hexagons.\n\nSolid Object Detection & Identification is my first computer-vision project. A CNN learns to classify seven shapes in still images, and classic OpenCV contour geometry checks its answers, so I could see where the two disagree.\n\nThe mistake has a simple cause: the model cannot say \"none of these.\" It has to pick one of the seven names it knows. To see how far that goes, I generated 1,200 images of six kinds it had never been taught, including octagons, crescents and plus signs. It was at least 90% sure about 72.8% of them, and wrong every time.\n\nSo I added one rule. An answer is trusted only when the network is that sure and the outline measured by OpenCV gives the same name. Unknown images that got through fell to 22.0%.\n\nIt has a price. Only 64.3% of the familiar images now pass without a second look, though every one that passed was right. Plus signs still slip by, because both methods read them as stars.\n\nIf you run a classifier on real inputs, how do you catch the ones that belong to none of its classes?\n\n#MachineLearning #PyTorch",
+      "story_id": "solid-object-detection-identification-3"
+    },
+    "document": "assets/approved/chat-2027-01-04-solid-object-detection-3_doc.pdf",
+    "document_title": "99.9% sure, and wrong",
+    "document_story_ids": [
+      "solid-object-detection-identification-1"
+    ],
+    "approved_by": "owner in chat 2026-12-22"
   }
 ]
