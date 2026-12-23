@@ -230,3 +230,13 @@ def test_a_story_shown_as_a_page_of_a_queued_document_is_not_picked_again():
                {"id": "t-2", "subject": "Tax", "question": "q2", "results": [{"label": "b", "value": "2"}]}]
     with patch("app.services.approved_queue.load_queue", return_value=[{"id": "p", "document_story_ids": ["t-2"]}]):
         assert [s["id"] for s in story_bank.unused([], stories, [])] == ["t-1"]
+
+
+def test_bars_that_all_look_full_are_not_a_chart():
+    """The first Solid Object draft opened with seven bars from 0.98 to 1.00 and a page mixing 99.20% with 0.9031 (2026-12-22)."""
+    from app.services.post_document import nearly_equal_bars
+
+    assert nearly_equal_bars("Circle 1.0000; Square 0.9873; Triangle 1.0000; Hexagon 0.9779.")
+    assert nearly_equal_bars("Overall accuracy 99.20%; Mean IoU 0.9031; Pentagon F1 0.9811.")
+    assert not nearly_equal_bars("Known 96.3%; Unseen 72.8%; Trusted 22.0%.")
+    assert not nearly_equal_bars("Monday 156; Tuesday 0; Sunday 156.")

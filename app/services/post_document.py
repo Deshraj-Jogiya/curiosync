@@ -286,6 +286,16 @@ def overflows(path: str) -> bool:
     return any(sum(abs(a - b) for a, b in zip(px, BG)) > 60 for px in strip.getdata())
 
 
+def nearly_equal_bars(values_text: str) -> bool:
+    """True when the shortest of 3 or more bars is at least 90% of the longest: every bar looks full, so the picture shows nothing
+    (Solid Object Detection: seven shapes scored 0.98 to 1.00, 2026-12-22). A share written 0.98 beside 99% counts as 98."""
+    found = re.findall(r"(-?\d[\d,]*(?:\.\d+)?)(%?)", values_text)
+    percent = any(mark for _, mark in found)
+    values = [float(n.replace(",", "")) for n, _ in found]
+    values = [v * 100 if percent and not mark and 0 < v <= 1 else v for v, (_, mark) in zip(values, found)]
+    return len(values) >= 3 and min(values) > 0 and min(values) >= 0.9 * max(values)
+
+
 def page_problem(made: tuple[str, str] | None, shown: set, alts: list[str]) -> str | None:
     """Why a rendered page may not go into a document, or None. Every rule here is one the owner had to point out by hand."""
     if not made:
@@ -303,6 +313,8 @@ def page_problem(made: tuple[str, str] | None, shown: set, alts: list[str]) -> s
     numbers = numbers_in(alt)
     if alt.startswith("Bar chart") and len(re.findall(r"\d[\d,]*(?:\.\d+)?", alt.split(":", 1)[-1])) < 3:
         return "too few bars to compare"  # "0.963" beside "0" on one axis (Observability, 2026-11-24) is not a comparison
+    if alt.startswith("Bar chart") and nearly_equal_bars(alt.split(":", 1)[-1]):
+        return "bars nearly the same length"
     if numbers and len(numbers - shown) * 2 < len(numbers):
         return "mostly numbers an earlier page already shows"
     return None
