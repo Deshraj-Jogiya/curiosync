@@ -5006,5 +5006,322 @@
       ]
     },
     "media_checked": "2026-12-22"
+  },
+  {
+    "id": "job-search-crm-ai-application-tailoring--4",
+    "subject": "Job Search CRM & AI Application Tailoring Center",
+    "question": "Which skills do data job postings ask for, by role?",
+    "test": "Counted 15 skills in the full text of 1,438 job postings first seen October 1 to December 22, 2026, each company and title once",
+    "results": [
+      {
+        "label": "Data engineer postings naming data quality",
+        "value": "57.5%"
+      },
+      {
+        "label": "Data engineer postings naming AWS",
+        "value": "45.3%"
+      },
+      {
+        "label": "Data engineer postings naming Spark",
+        "value": "41.6%"
+      },
+      {
+        "label": "ML and AI engineer postings naming data quality",
+        "value": "6.2%"
+      }
+    ],
+    "decision": "The resume check treats data quality as a required term in its own right, not as part of ETL.",
+    "chart_title": "What data engineer postings name",
+    "detail": "After SQL (84.1%) and Python (73.2%), data quality is what data engineer postings name most, ahead of every cloud, Spark, Databricks and Snowflake. Only 6.2% of ML and AI engineer postings name it, although 65.0% name LLMs. The postings are the ones the app collected for its own search terms, not a random sample.",
+    "skills": [
+      "SQL",
+      "Python",
+      "data quality",
+      "text analysis"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Job-Search-CRM-Automation/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": false,
+    "groups": {
+      "group": "Skill",
+      "columns": [
+        "Data engineer postings"
+      ],
+      "file": "exports/posting_skill_shares.csv",
+      "rows": [
+        {
+          "name": "SQL",
+          "values": {
+            "Data engineer postings": "84.1%"
+          }
+        },
+        {
+          "name": "Python",
+          "values": {
+            "Data engineer postings": "73.2%"
+          }
+        },
+        {
+          "name": "Data quality",
+          "values": {
+            "Data engineer postings": "57.5%"
+          }
+        },
+        {
+          "name": "AWS",
+          "values": {
+            "Data engineer postings": "45.3%"
+          }
+        },
+        {
+          "name": "Spark",
+          "values": {
+            "Data engineer postings": "41.6%"
+          }
+        },
+        {
+          "name": "Snowflake",
+          "values": {
+            "Data engineer postings": "30.4%"
+          }
+        },
+        {
+          "name": "Airflow",
+          "values": {
+            "Data engineer postings": "26.0%"
+          }
+        },
+        {
+          "name": "dbt",
+          "values": {
+            "Data engineer postings": "19.6%"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "job-search-crm-ai-application-tailoring--5",
+    "subject": "Job Search CRM & AI Application Tailoring Center",
+    "question": "How far apart is pay for the same data engineer title?",
+    "test": "Read 1,032,735 Labor Department H-1B wage filings for fiscal year 2026 through the third quarter and grouped 7,426 certified data engineer filings by wage level",
+    "results": [
+      {
+        "label": "Median base pay, level I",
+        "value": "$96,179"
+      },
+      {
+        "label": "Median base pay, level II",
+        "value": "$112,923"
+      },
+      {
+        "label": "Median base pay, level III",
+        "value": "$140,000"
+      },
+      {
+        "label": "Median base pay, level IV",
+        "value": "$165,681"
+      }
+    ],
+    "decision": "The wage level on a filing is read next to the title, because the title alone hides a $69,502 difference in median pay.",
+    "chart_title": "Data engineer base pay by wage level",
+    "detail": "The median at level IV is $69,502 above level I. The largest step is from level II to III ($27,077). A quarter of level I filings pay $125,000 or more. These are employers that filed for H-1B workers, base pay only.",
+    "skills": [
+      "Python",
+      "pandas",
+      "public data analysis"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/Job-Search-CRM-Automation/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": false,
+    "groups": {
+      "group": "Wage level",
+      "columns": [
+        "Lower quarter",
+        "Median",
+        "Upper quarter"
+      ],
+      "file": "exports/data_engineer_pay_by_level.csv",
+      "rows": [
+        {
+          "name": "Level I",
+          "values": {
+            "Lower quarter": "$84,000",
+            "Median": "$96,179",
+            "Upper quarter": "$125,000"
+          }
+        },
+        {
+          "name": "Level II",
+          "values": {
+            "Lower quarter": "$97,000",
+            "Median": "$112,923",
+            "Upper quarter": "$130,853"
+          }
+        },
+        {
+          "name": "Level III",
+          "values": {
+            "Lower quarter": "$122,866",
+            "Median": "$140,000",
+            "Upper quarter": "$162,925"
+          }
+        },
+        {
+          "name": "Level IV",
+          "values": {
+            "Lower quarter": "$149,146",
+            "Median": "$165,681",
+            "Upper quarter": "$199,999"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "job-market-lakehouse-5",
+    "subject": "Job Market Lakehouse",
+    "question": "What do Parquet and the month partition save on disk and per query?",
+    "test": "Stored the same 60,000 postings as CSV, one Parquet file, and Parquet partitioned by month, then counted June 2025 postings in each, 7 runs per layout",
+    "results": [
+      {
+        "label": "Bytes the June query opens, CSV",
+        "value": "2,667,052"
+      },
+      {
+        "label": "Bytes the June query opens, one Parquet file",
+        "value": "891,007"
+      },
+      {
+        "label": "Bytes the June query opens, partitioned Parquet",
+        "value": "51,072"
+      },
+      {
+        "label": "Extra disk for partitioning",
+        "value": "14.1%"
+      }
+    ],
+    "decision": "The table stays Parquet partitioned by month: 14.1% more disk buys a monthly query that opens 1.9% of what the CSV query reads.",
+    "chart_title": "Bytes one monthly query opens",
+    "detail": "Parquet stores the table in 33.4% of the CSV's space. Partitioning costs 14.1% more disk than one Parquet file, but the June query opens 51,072 bytes, 1.9% of what the CSV query reads. At 60,000 synthetic rows every query runs in milliseconds, so the bytes opened are the number that grows with the table, not the time.",
+    "skills": [
+      "Parquet",
+      "Spark",
+      "Hive",
+      "partitioning",
+      "Python"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/job-market-lakehouse/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": true,
+    "groups": {
+      "group": "Layout",
+      "columns": [
+        "Size on disk",
+        "Bytes the June query opens"
+      ],
+      "file": "exports/format_benchmark.csv",
+      "rows": [
+        {
+          "name": "CSV",
+          "values": {
+            "Size on disk": "2,667,052",
+            "Bytes the June query opens": "2,667,052"
+          }
+        },
+        {
+          "name": "Parquet, one file",
+          "values": {
+            "Size on disk": "891,007",
+            "Bytes the June query opens": "891,007"
+          }
+        },
+        {
+          "name": "Parquet, partitioned by month",
+          "values": {
+            "Size on disk": "1,016,787",
+            "Bytes the June query opens": "51,072"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "fintech-credit-risk-fraud-command-center-4",
+    "subject": "FinTech Credit Risk & Fraud Command Center",
+    "question": "Where should the decline line sit?",
+    "test": "Scored the same held-out 20% of loans with the production Random Forest and counted declines at thresholds from 0.40 to 0.90",
+    "results": [
+      {
+        "label": "Defaults caught at 0.80",
+        "value": "34.27%"
+      },
+      {
+        "label": "Defaults caught at 0.60",
+        "value": "53.83%"
+      },
+      {
+        "label": "Applications declined at 0.80",
+        "value": "8.59%"
+      },
+      {
+        "label": "Applications declined at 0.60",
+        "value": "15.01%"
+      }
+    ],
+    "decision": "Automatic declines stay at 0.80, where 93.41% of declined loans default. Scores between 0.60 and 0.80 suit a manual review queue.",
+    "chart_title": "What moving the decline line changes",
+    "detail": "Moving the line from 0.80 down to 0.60 catches 53.83% of defaults instead of 34.27%, but declines 15.01% of applications instead of 8.59%, and 16.04% of those it declines would have repaid. The loans are simulated.",
+    "skills": [
+      "scikit-learn",
+      "model evaluation",
+      "threshold tuning",
+      "Python"
+    ],
+    "sources": [
+      "https://github.com/Deshraj-Jogiya/FinRisk-Analytics-Pipeline/blob/HEAD/docs/FINDINGS.md"
+    ],
+    "simulated": true,
+    "groups": {
+      "group": "Decline threshold",
+      "columns": [
+        "Defaults caught",
+        "Applications declined"
+      ],
+      "file": "exports/threshold_tradeoff.csv",
+      "rows": [
+        {
+          "name": "0.60",
+          "values": {
+            "Defaults caught": "53.83%",
+            "Applications declined": "15.01%"
+          }
+        },
+        {
+          "name": "0.70",
+          "values": {
+            "Defaults caught": "45.77%",
+            "Applications declined": "11.85%"
+          }
+        },
+        {
+          "name": "0.80",
+          "values": {
+            "Defaults caught": "34.27%",
+            "Applications declined": "8.59%"
+          }
+        },
+        {
+          "name": "0.90",
+          "values": {
+            "Defaults caught": "21.37%",
+            "Applications declined": "5.15%"
+          }
+        }
+      ]
+    }
   }
 ]
