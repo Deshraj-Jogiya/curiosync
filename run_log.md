@@ -330,3 +330,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-23 19:38:30 | **POSTED** | publish: posted chat-2026-12-23-extending-stem-across-asl-3, draft: the next open day, Mon Feb 15, is more than 20 days away; drafting starts Jan 26 |
 | 2026-12-24 01:45:58 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
 | 2026-12-24 19:34:32 | **SKIPPED** | publish: no post on Thursday, draft: the next open day, Mon Feb 15, is more than 20 days away; drafting starts Jan 26 |
+| 2026-12-25 19:22:03 | **POSTED** | publish: posted chat-2026-12-25-multi-state-land-use-emissions-analysis-2, draft: the next open day, Mon Feb 15, is more than 20 days away; drafting starts Jan 26 |
