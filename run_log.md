@@ -333,3 +333,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-25 19:22:03 | **POSTED** | publish: posted chat-2026-12-25-multi-state-land-use-emissions-analysis-2, draft: the next open day, Mon Feb 15, is more than 20 days away; drafting starts Jan 26 |
 | 2026-12-26 03:57:22 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
 | 2026-12-26 18:11:04 | **SKIPPED** | publish: no post on Saturday, draft: the next open day, Mon Feb 15, is more than 20 days away; drafting starts Jan 26 |
+| 2026-12-27 18:30:40 | **SKIPPED** | publish: no post on Sunday, draft: the next open day, Mon Feb 15, is more than 20 days away; drafting starts Jan 26 |
