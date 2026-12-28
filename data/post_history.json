@@ -831,5 +831,36 @@
       "hook": "measured_result",
       "slot": "afternoon"
     }
+  },
+  {
+    "date": "2026-12-28",
+    "format": "lesson",
+    "subject": "AI Model Observability & Fairness Audits",
+    "hook_type": "measured_result",
+    "opener_words": [
+      "my",
+      "python",
+      "drift",
+      "monitor",
+      "runs",
+      "two",
+      "statistical",
+      "tests",
+      "every",
+      "day"
+    ],
+    "text": "My Python drift monitor runs two statistical tests every day. On the same simulated drift, one raised the alarm 14 days before the other.\n\nAI Model Observability & Fairness Audits watches a deployed machine learning classifier, on simulated inference records. Every morning it compares a feature with its 5-day baseline in two ways: a Kolmogorov-Smirnov test from SciPy, which returns a p-value, and a Population Stability Index, a single severity score.\n\nI wanted to know whether the two agree on when a shift starts. The drift was built in from day 31, so the answer could be checked against the truth.\n\nThe KS test crossed p < 0.01 first, on day 40. PSI stayed under 0.05 on stable days and only passed its major-shift line of 0.25 on day 54. Across the 60-day run, KS fired 21 times and PSI 4.\n\nSo the two do different jobs. KS is the early warning that the inputs have moved; PSI says how large the move is. Both stay in the daily audit, and each alert row records which rule fired.\n\nWhen two drift metrics disagree on the start date, which one do you let page someone?\n\n#MachineLearning #Python",
+    "story_id": "ai-model-observability-fairness-audits-3x",
+    "approved_id": "chat-2026-12-28-ai-model-observability-fairness-audits-3x",
+    "post_id": "urn:li:share:7543386644780015616",
+    "posted_at": "2026-12-28T18:45:25+00:00",
+    "media": "image",
+    "trigger": "publish_now",
+    "factors": {
+      "media": "image",
+      "angle": "lesson",
+      "hook": "measured_result",
+      "slot": "morning"
+    }
   }
 ]
