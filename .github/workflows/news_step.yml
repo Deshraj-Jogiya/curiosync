@@ -1,0 +1,48 @@
+name: Morning news version of today's post
+
+# Mon/Wed/Fri mornings: asks daily_post.yml to open today's approved post with a news story and offer that version for approval.
+# The approved post is held for that approval until noon Arizona, then goes out as it is.
+#
+# GitHub starts scheduled runs late (4 to 8 hours for the daily post in December 2026), so the slots begin in the night. A run that
+# starts before 5 AM Arizona (12:00 UTC) leaves the work to a later slot, so the news is from the same morning; the first run
+# after that does it once, and the rest do nothing.
+on:
+  schedule:
+    - cron: '41 5 * * 1,3,5'
+    - cron: '23 7 * * 1,3,5'
+    - cron: '11 9 * * 1,3,5'
+    - cron: '47 10 * * 1,3,5'
+    - cron: '23 12 * * 1,3,5'
+  workflow_dispatch:
+
+concurrency:
+  group: news-step
+  cancel-in-progress: false
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write  # to start daily_post.yml and to read this workflow's earlier runs
+    steps:
+    - name: Start the news draft once, after 5 AM Arizona
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        RUN_ID: ${{ github.run_id }}
+      run: |
+        set -euo pipefail
+        today=$(date -u +%F)
+        if [ "$(date -u +%-H)" -lt 12 ]; then
+          echo "Before 5 AM Arizona; a later slot starts the news draft."
+          exit 0
+        fi
+        # Earlier runs today that started after 5 AM Arizona and succeeded have already started the draft.
+        n=$(gh api "repos/$REPO/actions/workflows/news_step.yml/runs?created=$today&per_page=50" \
+          --jq "[.workflow_runs[] | select(.id < $RUN_ID and .run_started_at >= \"${today}T12:00:00Z\" and .conclusion == \"success\")] | length")
+        if [ "$n" -gt 0 ]; then
+          echo "The news draft was already started today."
+          exit 0
+        fi
+        gh workflow run daily_post.yml -R "$REPO" -f news_draft=true
+        echo "News draft started."

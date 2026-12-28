@@ -52,6 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      contents: read
     outputs:
       go: ${{ steps.check.outputs.go }}
     steps:
@@ -73,6 +74,20 @@ jobs:
         else
           echo "go=true" >> "$GITHUB_OUTPUT"
         fi
+
+    - name: Wait for noon while today's news version waits for approval
+      # A scheduled run between 11 AM and noon Arizona would find the post held for the news version, and the next slot can start
+      # after the 1 PM end of the publishing window, leaving the day without a post. Waiting here holds no publishing lock.
+      if: ${{ github.event_name == 'schedule' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        [ "$(date -u +%-H)" -eq 18 ] || exit 0
+        pending=$(gh api "repos/${{ github.repository }}/contents/data/news_pending.json?ref=main" --jq '.content' 2>/dev/null | base64 -d 2>/dev/null | jq -r '.date // ""' 2>/dev/null || true)
+        [ "$pending" = "$(date -u +%F)" ] || exit 0
+        secs=$(( $(date -u -d "$(date -u +%F) 19:01:00" +%s) - $(date -u +%s) ))
+        echo "News version waits for approval; waiting $secs seconds, until noon Arizona."
+        sleep "$secs"
 
   upload_check:
     if: ${{ inputs.check_upload == true }}
@@ -101,7 +116,9 @@ jobs:
   publish_now:
     # Posts today's approved post at the owner's chosen time. GitHub starts the daily schedule hours late (13:17 UTC runs started
     # 20:00-23:00 UTC in November 2026), so the post time is set by this trigger; the daily run posts later only if this never ran.
-    if: ${{ inputs.publish_now == true }}
+    # The day's later scheduled runs come here too: they post if the first one held the post for the news version's approval.
+    needs: once_a_day
+    if: ${{ !cancelled() && (inputs.publish_now == true || (github.event_name == 'schedule' && needs.once_a_day.outputs.go != 'true')) }}
     runs-on: ubuntu-latest
     concurrency:
       group: linkedin-post
@@ -130,7 +147,7 @@ jobs:
         LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
         LINKEDIN_SUB_URN: ${{ secrets.LINKEDIN_SUB_URN }}
         GITHUB_TOKEN: ${{ github.token }}
-        CURIOSYNC_TRIGGER: publish_now
+        CURIOSYNC_TRIGGER: ${{ inputs.publish_now == true && 'publish_now' || 'schedule' }}
       run: python -m github_cron publishnow
     - name: Commit the post history
       if: always()
