@@ -346,3 +346,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-29 22:12:52 | **SKIPPED** | publish: no post on Tuesday |
 | 2026-12-29 22:49:23 | **SKIPPED** | publish: no post on Tuesday |
 | 2026-12-30 13:12:39 | **NEWS** | news: no story from Tue Dec 29 to Wed Dec 30 fits (85 read; chat-2026-12-30-ai-model-observability-fairness-audits-3xx: 5 candidates); the approved post goes out as it is |
+| 2026-12-30 20:18:28 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day, draft: the next open day, Mon Feb 15, is more than 20 days away; drafting starts Jan 26 |
