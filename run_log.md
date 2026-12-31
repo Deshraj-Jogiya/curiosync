@@ -354,3 +354,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-31 20:35:57 | **SKIPPED** | publish: no post on Thursday, draft: the next open day, Wed Feb 17, is more than 20 days away; drafting starts Jan 28 |
 | 2026-12-31 21:04:28 | **SKIPPED** | publish: no post on Thursday |
 | 2026-12-31 21:51:39 | **SKIPPED** | publish: no post on Thursday |
+| 2026-12-31 22:49:05 | **SKIPPED** | publish: no post on Thursday |
