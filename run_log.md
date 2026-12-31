@@ -351,3 +351,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-30 22:03:40 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
 | 2026-12-30 22:54:59 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
 | 2026-12-31 04:14:54 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
+| 2026-12-31 20:35:57 | **SKIPPED** | publish: no post on Thursday, draft: the next open day, Wed Feb 17, is more than 20 days away; drafting starts Jan 28 |
