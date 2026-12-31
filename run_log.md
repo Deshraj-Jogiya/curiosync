@@ -350,3 +350,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-30 20:54:26 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
 | 2026-12-30 22:03:40 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
 | 2026-12-30 22:54:59 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
+| 2026-12-31 04:14:54 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
