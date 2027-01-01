@@ -355,3 +355,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2026-12-31 21:04:28 | **SKIPPED** | publish: no post on Thursday |
 | 2026-12-31 21:51:39 | **SKIPPED** | publish: no post on Thursday |
 | 2026-12-31 22:49:05 | **SKIPPED** | publish: no post on Thursday |
+| 2027-01-01 13:59:26 | **NEWS** | news: no story from Thu Dec 31 to Fri Jan 1 fits (84 read; chat-2026-12-30-ai-model-observability-fairness-audits-3xx: 5 candidates); the approved post goes out as it is |
