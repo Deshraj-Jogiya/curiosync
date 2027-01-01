@@ -360,3 +360,4 @@ Automated execution history of the CurioSync daily publisher.
 | 2027-01-01 21:28:39 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
 | 2027-01-01 21:58:01 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
 | 2027-01-01 22:14:44 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
+| 2027-01-01 22:51:37 | **SKIPPED** | publish: outside the publishing window (6:00-13:00 Arizona); the post waits for the next post day |
